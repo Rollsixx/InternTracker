@@ -1,0 +1,359 @@
+import 'package:flutter/material.dart';
+import 'package:fl_chart/fl_chart.dart';
+import 'package:provider/provider.dart';
+import '../../providers/auth_provider.dart';
+import '../../providers/internship_provider.dart';
+import '../../utils/constants.dart';
+import '../../utils/helpers.dart';
+import '../../widgets/stat_card.dart';
+
+class DashboardScreen extends StatefulWidget {
+  const DashboardScreen({super.key});
+
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final userId = context.read<AuthProvider>().user?.uid;
+      if (userId != null) {
+        context.read<InternshipProvider>().initialize(userId);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: const Text(AppStrings.dashboard),
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        elevation: 0,
+      ),
+      body: Consumer<InternshipProvider>(
+        builder: (context, provider, child) {
+          final statusCounts = provider.statusCounts;
+          final nextDeadline = provider.nextDeadline;
+          final recentApplication = provider.mostRecentApplication;
+
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(AppDimensions.paddingLarge),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Overview',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: StatCard(
+                        title: 'Total',
+                        value: '${statusCounts['total'] ?? 0}',
+                        color: AppColors.primary,
+                        icon: Icons.work,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: StatCard(
+                        title: 'Wishlist',
+                        value: '${statusCounts['wishlist'] ?? 0}',
+                        color: AppColors.statusWishlist,
+                        icon: Icons.bookmark_outline,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: StatCard(
+                        title: 'Applied',
+                        value: '${statusCounts['applied'] ?? 0}',
+                        color: AppColors.statusApplied,
+                        icon: Icons.send,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: StatCard(
+                        title: 'Interview',
+                        value: '${statusCounts['interview'] ?? 0}',
+                        color: AppColors.statusInterview,
+                        icon: Icons.people_outline,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: StatCard(
+                        title: 'Offer',
+                        value: '${statusCounts['offer'] ?? 0}',
+                        color: AppColors.statusOffer,
+                        icon: Icons.celebration,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: StatCard(
+                        title: 'Rejected',
+                        value: '${statusCounts['rejected'] ?? 0}',
+                        color: AppColors.statusRejected,
+                        icon: Icons.cancel_outlined,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                if ((statusCounts['total'] ?? 0) > 0) ...[
+                  Text(
+                    'Status Distribution',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  SizedBox(height: 200, child: _buildPieChart(statusCounts)),
+                  const SizedBox(height: 24),
+                ],
+                if (nextDeadline != null) ...[
+                  Text(
+                    'Next Deadline',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  _buildDeadlineCard(nextDeadline),
+                  const SizedBox(height: 24),
+                ],
+                if (recentApplication != null) ...[
+                  Text(
+                    'Most Recent Application',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  _buildRecentApplicationCard(recentApplication),
+                ],
+                if ((statusCounts['total'] ?? 0) == 0)
+                  Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(32),
+                      child: Column(
+                        children: [
+                          Icon(
+                            Icons.work_off_outlined,
+                            size: 64,
+                            color: Colors.grey[400],
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            'No internships yet',
+                            style: TextStyle(
+                              fontSize: 18,
+                              color: Colors.grey[600],
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Add your first internship to get started',
+                            style: TextStyle(color: Colors.grey[500]),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildPieChart(Map<String, int> statusCounts) {
+    final sections = <PieChartSectionData>[];
+    final colors = {
+      'wishlist': AppColors.statusWishlist,
+      'applied': AppColors.statusApplied,
+      'interview': AppColors.statusInterview,
+      'offer': AppColors.statusOffer,
+      'rejected': AppColors.statusRejected,
+    };
+
+    statusCounts.forEach((status, count) {
+      if (count > 0 && status != 'total') {
+        sections.add(
+          PieChartSectionData(
+            value: count.toDouble(),
+            title: '$count',
+            color: colors[status],
+            radius: 50,
+            titleStyle: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+        );
+      }
+    });
+
+    return PieChart(
+      PieChartData(sections: sections, centerSpaceRadius: 40, sectionsSpace: 2),
+    );
+  }
+
+  Widget _buildDeadlineCard(dynamic internship) {
+    final daysLeft = Helpers.daysUntil(internship.deadline);
+    final isUrgent = daysLeft >= 0 && daysLeft <= 3;
+    final isOverdue = daysLeft < 0;
+
+    return Container(
+      padding: const EdgeInsets.all(AppDimensions.paddingLarge),
+      decoration: BoxDecoration(
+        color: isOverdue
+            ? Colors.grey[100]
+            : (isUrgent
+                  ? AppColors.deadlineUrgent.withOpacity(0.1)
+                  : Colors.white),
+        borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+        border: Border.all(
+          color: isUrgent ? AppColors.deadlineUrgent : Colors.grey[300]!,
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.calendar_today,
+            color: isUrgent
+                ? AppColors.deadlineUrgent
+                : (isOverdue ? Colors.grey : AppColors.primary),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  internship.role,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
+                Text(
+                  internship.company,
+                  style: TextStyle(color: Colors.grey[600]),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: isOverdue
+                  ? Colors.grey
+                  : (isUrgent ? AppColors.deadlineUrgent : AppColors.primary),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Text(
+              Helpers.daysUntilText(internship.deadline),
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 12,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRecentApplicationCard(dynamic internship) {
+    return Container(
+      padding: const EdgeInsets.all(AppDimensions.paddingLarge),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+        border: Border.all(color: Colors.grey[300]!),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: AppStatus.getColor(internship.status).withOpacity(0.1),
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Icon(
+              Icons.work_outline,
+              color: AppStatus.getColor(internship.status),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  internship.role,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
+                Text(
+                  internship.company,
+                  style: TextStyle(color: Colors.grey[600]),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: AppStatus.getColor(internship.status),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Text(
+              AppStatus.getDisplayName(internship.status),
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 12,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
