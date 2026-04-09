@@ -1,0 +1,68 @@
+{
+  "project_info": {
+    "project_number": "55810609853",
+    "project_id": "interntrack-dorsu-bf7a7",
+    "storage_bucket": "interntrack-dorsu-bf7a7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:55810609853:android:2b54b8d0ff798f55775dd4",
+        "android_client_info": {
+          "package_name": "com.dorsu.intern_track"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "55810609853-s2o3h4nur7srsli1sg9vd5gvo40fcdg2.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA7NvTaT1neTJRedhyGRBx-ciX_6GQ_q68"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "55810609853-s2o3h4nur7srsli1sg9vd5gvo40fcdg2.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:55810609853:android:b07657a47dc7a4a5775dd4",
+        "android_client_info": {
+          "package_name": "com.dorsu.interntrack"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "55810609853-s2o3h4nur7srsli1sg9vd5gvo40fcdg2.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA7NvTaT1neTJRedhyGRBx-ciX_6GQ_q68"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "55810609853-s2o3h4nur7srsli1sg9vd5gvo40fcdg2.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
