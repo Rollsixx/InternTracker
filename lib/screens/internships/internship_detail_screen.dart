@@ -29,14 +29,23 @@ class _InternshipDetailScreenState extends State<InternshipDetailScreen> {
         foregroundColor: Colors.white,
         elevation: 0,
         actions: [
-          IconButton(
-            icon: const Icon(Icons.edit),
-            onPressed: () =>
-                context.go('/internships/edit/${widget.internshipId}'),
-          ),
-          IconButton(
-            icon: const Icon(Icons.delete),
-            onPressed: () => _showDeleteDialog(context),
+          Consumer<AuthProvider>(
+            builder: (context, auth, child) {
+              if (!auth.isAdmin) return const SizedBox.shrink();
+              return Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.edit),
+                    onPressed: () =>
+                        context.go('/internships/edit/${widget.internshipId}'),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.delete),
+                    onPressed: () => _showDeleteDialog(context),
+                  ),
+                ],
+              );
+            },
           ),
         ],
       ),

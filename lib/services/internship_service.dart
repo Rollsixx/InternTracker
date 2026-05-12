@@ -10,13 +10,14 @@ class InternshipService {
     return _firestore
         .collection('internships')
         .where('userId', isEqualTo: userId)
-        .orderBy('createdAt', descending: true)
         .snapshots()
-        .map(
-          (snapshot) => snapshot.docs
+        .map((snapshot) {
+          final list = snapshot.docs
               .map((doc) => InternshipModel.fromMap(doc.data()))
-              .toList(),
-        );
+              .toList();
+          list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+          return list;
+        });
   }
 
   Stream<List<InternshipModel>> getInternshipsByStatus(
@@ -27,13 +28,14 @@ class InternshipService {
         .collection('internships')
         .where('userId', isEqualTo: userId)
         .where('status', isEqualTo: status)
-        .orderBy('createdAt', descending: true)
         .snapshots()
-        .map(
-          (snapshot) => snapshot.docs
+        .map((snapshot) {
+          final list = snapshot.docs
               .map((doc) => InternshipModel.fromMap(doc.data()))
-              .toList(),
-        );
+              .toList();
+          list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+          return list;
+        });
   }
 
   Stream<List<InternshipModel>> getInternshipsWithDeadlines(String userId) {
@@ -41,13 +43,19 @@ class InternshipService {
         .collection('internships')
         .where('userId', isEqualTo: userId)
         .where('deadline', isNotEqualTo: null)
-        .orderBy('deadline', descending: false)
         .snapshots()
-        .map(
-          (snapshot) => snapshot.docs
+        .map((snapshot) {
+          final list = snapshot.docs
               .map((doc) => InternshipModel.fromMap(doc.data()))
-              .toList(),
-        );
+              .where((i) => i.deadline != null)
+              .toList();
+          list.sort((a, b) {
+            if (a.deadline == null) return 1;
+            if (b.deadline == null) return -1;
+            return a.deadline!.compareTo(b.deadline!);
+          });
+          return list;
+        });
   }
 
   Future<InternshipModel?> getInternshipById(String internshipId) async {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
+import '../../services/auth_service.dart';
 import '../../utils/constants.dart';
 import '../../utils/helpers.dart';
 
@@ -18,8 +19,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
+  final _adminCodeController = TextEditingController();
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
+  bool _isAdmin = false;
 
   @override
   void dispose() {
@@ -27,6 +30,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _emailController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
+    _adminCodeController.dispose();
     super.dispose();
   }
 
@@ -40,24 +44,44 @@ class _RegisterScreenState extends State<RegisterScreen> {
     return null;
   }
 
+  String? _validateAdminCode(String? value) {
+    if (value != null && value.isNotEmpty) {
+      if (value != AppConfig.adminSecretCode) {
+        return AppStrings.invalidAdminCode;
+      }
+      setState(() => _isAdmin = true);
+    } else {
+      setState(() => _isAdmin = false);
+    }
+    return null;
+  }
+
   Future<void> _register() async {
     if (!_formKey.currentState!.validate()) return;
 
     final authProvider = context.read<AuthProvider>();
+    final role = _isAdmin ? UserRole.admin : UserRole.student;
+
     final success = await authProvider.register(
       _emailController.text.trim(),
       _passwordController.text,
       _nameController.text.trim(),
+      role: role,
     );
 
     if (success && mounted) {
+      final roleText = _isAdmin ? 'Admin' : 'Student';
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(AppStrings.registerSuccess),
+          content: Text('${AppStrings.registerSuccess} ($roleText)'),
           backgroundColor: AppColors.success,
         ),
       );
-      context.go('/dashboard');
+      if (_isAdmin) {
+        context.go('/admin');
+      } else {
+        context.go('/dashboard');
+      }
     } else if (mounted && authProvider.error != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -72,7 +96,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppDimensions.paddingLarge),
@@ -183,13 +207,60 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                   ),
                 ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _adminCodeController,
+                  validator: _validateAdminCode,
+                  decoration: InputDecoration(
+                    labelText: AppStrings.adminCode,
+                    prefixIcon: const Icon(Icons.admin_panel_settings_outlined),
+                    hintText: 'Enter code to register as admin',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(
+                        AppDimensions.radiusMedium,
+                      ),
+                    ),
+                  ),
+                ),
+                if (_isAdmin) ...[
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.statusOffer.withAlpha(25),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: AppColors.statusOffer.withAlpha(100),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.verified_user,
+                          color: AppColors.statusOffer,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'You will be registered as Admin',
+                          style: TextStyle(
+                            color: AppColors.statusOffer,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 24),
                 Consumer<AuthProvider>(
                   builder: (context, auth, child) {
                     return ElevatedButton(
                       onPressed: auth.isLoading ? null : _register,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
+                        backgroundColor: _isAdmin
+                            ? AppColors.statusOffer
+                            : AppColors.primary,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(
@@ -207,9 +278,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 color: Colors.white,
                               ),
                             )
-                          : const Text(
-                              AppStrings.register,
-                              style: TextStyle(
+                          : Text(
+                              _isAdmin
+                                  ? 'Register as Admin'
+                                  : AppStrings.register,
+                              style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
                               ),

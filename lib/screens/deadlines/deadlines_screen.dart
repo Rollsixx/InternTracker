@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-import '../../providers/auth_provider.dart';
 import '../../providers/internship_provider.dart';
 import '../../utils/constants.dart';
 import '../../utils/helpers.dart';
-import '../../widgets/status_chip.dart';
 
 class DeadlinesScreen extends StatefulWidget {
   const DeadlinesScreen({super.key});
@@ -15,17 +13,6 @@ class DeadlinesScreen extends StatefulWidget {
 }
 
 class _DeadlinesScreenState extends State<DeadlinesScreen> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final userId = context.read<AuthProvider>().user?.uid;
-      if (userId != null) {
-        context.read<InternshipProvider>().initialize(userId);
-      }
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -61,7 +48,6 @@ class _DeadlinesScreenState extends State<DeadlinesScreen> {
             );
           }
 
-          final now = DateTime.now();
           final urgent = deadlines
               .where(
                 (i) =>
@@ -135,7 +121,7 @@ class _DeadlinesScreenState extends State<DeadlinesScreen> {
                   : Colors.white),
         borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
         child: InkWell(
-          onTap: () => context.go('/internships/detail/${internship.id}'),
+          onTap: () => context.go('/internships'),
           borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
           child: Container(
             padding: const EdgeInsets.all(AppDimensions.paddingLarge),

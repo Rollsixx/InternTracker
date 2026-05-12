@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-import '../../providers/auth_provider.dart';
 import '../../providers/internship_provider.dart';
 import '../../utils/constants.dart';
 import '../../utils/helpers.dart';
@@ -16,25 +16,20 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final userId = context.read<AuthProvider>().user?.uid;
-      if (userId != null) {
-        context.read<InternshipProvider>().initialize(userId);
-      }
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text(AppStrings.dashboard),
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
+        backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
+        foregroundColor: Theme.of(context).appBarTheme.foregroundColor,
         elevation: 0,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.notifications_outlined),
+            onPressed: () => context.push('/notifications'),
+          ),
+        ],
       ),
       body: Consumer<InternshipProvider>(
         builder: (context, provider, child) {
@@ -132,7 +127,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  SizedBox(height: 200, child: _buildPieChart(statusCounts)),
+                  SizedBox(height: 220, child: _buildPieChart(statusCounts)),
+                  const SizedBox(height: 8),
+                  _buildPieChartLegend(statusCounts),
                   const SizedBox(height: 24),
                 ],
                 if (nextDeadline != null) ...[
@@ -227,6 +224,48 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return PieChart(
       PieChartData(sections: sections, centerSpaceRadius: 40, sectionsSpace: 2),
     );
+  }
+
+  Widget _buildPieChartLegend(Map<String, int> statusCounts) {
+    final items = <Widget>[];
+    final statuses = {
+      'wishlist': ('Wishlist', AppColors.statusWishlist),
+      'applied': ('Applied', AppColors.statusApplied),
+      'interview': ('Interview', AppColors.statusInterview),
+      'offer': ('Offer', AppColors.statusOffer),
+      'rejected': ('Rejected', AppColors.statusRejected),
+    };
+
+    statuses.forEach((key, value) {
+      final count = statusCounts[key] ?? 0;
+      if (count > 0) {
+        items.add(
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 12,
+                  height: 12,
+                  decoration: BoxDecoration(
+                    color: value.$2,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  '${value.$1}: $count',
+                  style: TextStyle(fontSize: 12, color: Colors.grey[700]),
+                ),
+              ],
+            ),
+          ),
+        );
+      }
+    });
+
+    return Wrap(alignment: WrapAlignment.center, children: items);
   }
 
   Widget _buildDeadlineCard(dynamic internship) {

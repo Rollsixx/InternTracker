@@ -1,1 +1,27 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"interntrack-dorsu-bf7a7","appId":"1:55810609853:android:2b54b8d0ff798f55775dd4","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"interntrack-dorsu-bf7a7","configurations":{"android":"1:55810609853:android:2b54b8d0ff798f55775dd4","ios":"1:55810609853:ios:34468413a1b2ad5e775dd4","web":"1:55810609853:web:baa1a0baeb7e4a30775dd4"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "interntrack-dorsu-bf7a7",
+          "appId": "1:55810609853:android:2b54b8d0ff798f55775dd4",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "interntrack-dorsu-bf7a7",
+          "configurations": {
+            "android": "1:55810609853:android:2b54b8d0ff798f55775dd4",
+            "ios": "1:55810609853:ios:34468413a1b2ad5e775dd4",
+            "web": "1:55810609853:web:baa1a0baeb7e4a30775dd4"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  }
+}

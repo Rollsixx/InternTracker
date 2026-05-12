@@ -1,0 +1,967 @@
+[
+  {
+    "id": "2100802654",
+    "date_posted": "2026-04-10T01:42:53",
+    "date_created": "2026-04-10T01:55:02.148142",
+    "title": "Alternance Conseillère/Conseiller QPE",
+    "organization": "VINCI",
+    "organization_url": "https://www.linkedin.com/company/vinci",
+    "date_validthrough": "2026-05-10T01:42:52",
+    "locations_raw": [
+      {
+        "@type": "Place",
+        "address": {
+          "@type": "PostalAddress",
+          "addressCountry": "FR",
+          "addressLocality": "Saint-Herblain",
+          "addressRegion": null,
+          "streetAddress": null
+        },
+        "latitude": 47.214417,
+        "longitude": -1.6388837
+      }
+    ],
+    "location_type": null,
+    "location_requirements_raw": null,
+    "salary_raw": null,
+    "employment_type": [
+      "INTERN"
+    ],
+    "url": "https://fr.linkedin.com/jobs/view/alternance-conseill%C3%A8re-conseiller-qpe-at-vinci-4400339814",
+    "source_type": "jobboard",
+    "source": "linkedin",
+    "source_domain": "fr.linkedin.com",
+    "organization_logo": "https://media.licdn.com/dms/image/v2/C510BAQEjV-vDtrOz4w/company-logo_200_200/company-logo_200_200/0/1631338784115?e=2147483647&v=beta&t=gL1fVS8dr3JrnHUCg5FjZaTMXO4js8EBPd3eVJncXOw",
+    "cities_derived": [
+      "Saint-Herblain"
+    ],
+    "counties_derived": [
+      "Loire-Atlantique"
+    ],
+    "regions_derived": [
+      "Pays de la Loire"
+    ],
+    "countries_derived": [
+      "France"
+    ],
+    "locations_derived": [
+      "Saint-Herblain, Pays de la Loire, France"
+    ],
+    "timezones_derived": [
+      "Europe/Paris"
+    ],
+    "lats_derived": [
+      47.2233007
+    ],
+    "lngs_derived": [
+      -1.6346964
+    ],
+    "remote_derived": false,
+    "recruiter_name": null,
+    "recruiter_title": null,
+    "recruiter_url": null,
+    "linkedin_org_employees": 7756,
+    "linkedin_org_url": "http://www.vinci.com",
+    "linkedin_org_size": "10,001+ employees",
+    "linkedin_org_slogan": null,
+    "linkedin_org_industry": "Construction",
+    "linkedin_org_followers": 717902,
+    "linkedin_org_headquarters": "Nanterre, Île-de-France",
+    "linkedin_org_type": "Public Company",
+    "linkedin_org_foundeddate": "",
+    "linkedin_org_specialties": [
+      "Construction",
+      "Concessions",
+      "and Energy"
+    ],
+    "linkedin_org_locations": [
+      "1973, Boulevard de la Défense, Nanterre, Île-de-France 92000, FR"
+    ],
+    "linkedin_org_description": "VINCI is a world leader in concessions, energy and construction, employing 280.000 people in more than 120 countries. \n\nWe design, finance, build and operate infrastructure and facilities that help improve daily life and mobility for all.\n\nBecause we believe in all-round performance, above and beyond economic results, we are committed to operating in an environmentally and socially responsible manner.  \n\nYou can be part of projects that bring lasting change to urban ecosystems and entire regions. Join the team!",
+    "linkedin_org_recruitment_agency_derived": false,
+    "seniority": "Premier emploi",
+    "directapply": false,
+    "linkedin_org_slug": "vinci",
+    "no_jb_schema": null,
+    "external_apply_url": null,
+    "ats_duplicate": false,
+    "linkedin_id": 4400339814
+  },
+  {
+    "id": "2100802569",
+    "date_posted": "2026-04-10T01:42:44",
+    "date_created": "2026-04-10T01:54:54.558073",
+    "title": "Stagiaire Eveil musculaire et Prévention des TMS F/H",
+    "organization": "VINCI",
+    "organization_url": "https://www.linkedin.com/company/vinci",
+    "date_validthrough": "2026-05-10T01:42:44",
+    "locations_raw": [
+      {
+        "@type": "Place",
+        "address": {
+          "@type": "PostalAddress",
+          "addressCountry": "FR",
+          "addressLocality": "Auvergne-Rhône-Alpes",
+          "addressRegion": null,
+          "streetAddress": null
+        },
+        "latitude": 45.517597,
+        "longitude": 4.542514
+      }
+    ],
+    "location_type": null,
+    "location_requirements_raw": null,
+    "salary_raw": null,
+    "employment_type": [
+      "INTERN"
+    ],
+    "url": "https://fr.linkedin.com/jobs/view/stagiaire-eveil-musculaire-et-pr%C3%A9vention-des-tms-f-h-at-vinci-4400343642",
+    "source_type": "jobboard",
+    "source": "linkedin",
+    "source_domain": "fr.linkedin.com",
+    "organization_logo": "https://media.licdn.com/dms/image/v2/C510BAQEjV-vDtrOz4w/company-logo_200_200/company-logo_200_200/0/1631338784115?e=2147483647&v=beta&t=gL1fVS8dr3JrnHUCg5FjZaTMXO4js8EBPd3eVJncXOw",
+    "cities_derived": null,
+    "counties_derived": null,
+    "regions_derived": [
+      "Auvergne-Rhône-Alpes"
+    ],
+    "countries_derived": [
+      "France"
+    ],
+    "locations_derived": [
+      "Auvergne-Rhône-Alpes, France"
+    ],
+    "timezones_derived": [
+      "Europe/Paris"
+    ],
+    "lats_derived": [
+      45.2968119
+    ],
+    "lngs_derived": [
+      4.6604809
+    ],
+    "remote_derived": false,
+    "recruiter_name": null,
+    "recruiter_title": null,
+    "recruiter_url": null,
+    "linkedin_org_employees": 7756,
+    "linkedin_org_url": "http://www.vinci.com",
+    "linkedin_org_size": "10,001+ employees",
+    "linkedin_org_slogan": null,
+    "linkedin_org_industry": "Construction",
+    "linkedin_org_followers": 717902,
+    "linkedin_org_headquarters": "Nanterre, Île-de-France",
+    "linkedin_org_type": "Public Company",
+    "linkedin_org_foundeddate": "",
+    "linkedin_org_specialties": [
+      "Construction",
+      "Concessions",
+      "and Energy"
+    ],
+    "linkedin_org_locations": [
+      "1973, Boulevard de la Défense, Nanterre, Île-de-France 92000, FR"
+    ],
+    "linkedin_org_description": "VINCI is a world leader in concessions, energy and construction, employing 280.000 people in more than 120 countries. \n\nWe design, finance, build and operate infrastructure and facilities that help improve daily life and mobility for all.\n\nBecause we believe in all-round performance, above and beyond economic results, we are committed to operating in an environmentally and socially responsible manner.  \n\nYou can be part of projects that bring lasting change to urban ecosystems and entire regions. Join the team!",
+    "linkedin_org_recruitment_agency_derived": false,
+    "seniority": "Stagiaire / Alternant",
+    "directapply": false,
+    "linkedin_org_slug": "vinci",
+    "no_jb_schema": null,
+    "external_apply_url": null,
+    "ats_duplicate": false,
+    "linkedin_id": 4400343642
+  },
+  {
+    "id": "2100785979",
+    "date_posted": "2026-04-10T01:42:03",
+    "date_created": "2026-04-10T01:48:27.315138",
+    "title": "System Administrator",
+    "organization": "Jobs via Dice",
+    "organization_url": "https://www.linkedin.com/company/jobs-via-dice",
+    "date_validthrough": "2026-05-10T01:42:03",
+    "locations_raw": [
+      {
+        "@type": "Place",
+        "address": {
+          "@type": "PostalAddress",
+          "addressCountry": "US",
+          "addressLocality": "San Antonio",
+          "addressRegion": "TX",
+          "streetAddress": null
+        },
+        "latitude": 29.42517,
+        "longitude": -98.49461
+      }
+    ],
+    "location_type": null,
+    "location_requirements_raw": null,
+    "salary_raw": null,
+    "employment_type": [
+      "INTERN"
+    ],
+    "url": "https://www.linkedin.com/jobs/view/system-administrator-at-jobs-via-dice-4397664309",
+    "source_type": "jobboard",
+    "source": "linkedin",
+    "source_domain": "linkedin.com",
+    "organization_logo": "https://media.licdn.com/dms/image/v2/D560BAQFwOT1y-MRTFQ/company-logo_200_200/B56ZVEKZkcHsAI-/0/1740605332130/jobs_via_dice_logo?e=2147483647&v=beta&t=ItuthDpih45En6x_7Lse_G78cn8jTcnIwXNaxfl8zqM",
+    "cities_derived": [
+      "San Antonio"
+    ],
+    "counties_derived": [
+      "Bexar County"
+    ],
+    "regions_derived": [
+      "Texas"
+    ],
+    "countries_derived": [
+      "United States"
+    ],
+    "locations_derived": [
+      "San Antonio, Texas, United States"
+    ],
+    "timezones_derived": [
+      "America/Chicago"
+    ],
+    "lats_derived": [
+      29.4246002
+    ],
+    "lngs_derived": [
+      -98.4951405
+    ],
+    "remote_derived": false,
+    "recruiter_name": null,
+    "recruiter_title": null,
+    "recruiter_url": null,
+    "linkedin_org_employees": 23,
+    "linkedin_org_url": "https://www.dice.com",
+    "linkedin_org_size": "1 employee",
+    "linkedin_org_slogan": "Dice: Where tech connects.™",
+    "linkedin_org_industry": "Software Development",
+    "linkedin_org_followers": null,
+    "linkedin_org_headquarters": "",
+    "linkedin_org_type": "Public Company",
+    "linkedin_org_foundeddate": "",
+    "linkedin_org_specialties": [
+      ""
+    ],
+    "linkedin_org_locations": [],
+    "linkedin_org_description": "Welcome to Jobs via Dice, the go-to destination for discovering the tech jobs you want.\n\nThis page is dedicated to sharing job opportunities with tech professionals at every stage of their careers. When you see a job posted by Jobs via Dice, it’s a job for one of our many clients seeking to hire tech professionals like you.\n\nAt Dice, we understand that your career in technology is more than just a job; it’s a journey of growth, innovation and continuous learning. Stay connected with us to explore the latest job opportunities, industry trends and career tips tailored for tech professionals. Your future in tech starts here.\n\nWhat You’ll Find on Dice.com:\n\nTailored Tech Opportunities - Connect with the right tech companies and roles that match your skills and ambitions. Whether you're looking to land your first job or elevate your career, Dice is here to help.\n\nCareer Resources - Utilize our tools to build your skills, enhance your visibility, and get noticed by top employers.\n\nEasy Apply - Find and apply to your perfect tech role in just a few clicks with our Easy Apply feature. Simplify your job search and get hired faster.\n\nIndustry Insights - Stay ahead with our expert career advice and industry insights. From resume tips to interview prep, we provide the resources you need to succeed.\n\nEmployer Profiles - Get a firsthand look at a company’s culture to make informed decisions about where you want to work.\n\nJoin the community of tech professionals who trust Dice to help them find and apply to their next job in tech.\n\nTo follow our company page on LinkedIn, visit: https://www.linkedin.com/company/dice\n",
+    "linkedin_org_recruitment_agency_derived": true,
+    "seniority": "Mid-Senior level",
+    "directapply": false,
+    "linkedin_org_slug": "jobs-via-dice",
+    "no_jb_schema": null,
+    "external_apply_url": null,
+    "ats_duplicate": null,
+    "linkedin_id": 4397664309
+  },
+  {
+    "id": "2100758785",
+    "date_posted": "2026-04-10T01:35:15",
+    "date_created": "2026-04-10T01:36:46.59011",
+    "title": "School Cleaner",
+    "organization": "G4S",
+    "organization_url": "https://www.linkedin.com/company/g4s",
+    "date_validthrough": "2026-05-10T01:35:15",
+    "locations_raw": [
+      {
+        "@type": "Place",
+        "address": {
+          "@type": "PostalAddress",
+          "addressCountry": "GB",
+          "addressLocality": "London",
+          "addressRegion": null,
+          "streetAddress": null
+        },
+        "latitude": 51.506824,
+        "longitude": -0.12611847
+      }
+    ],
+    "location_type": null,
+    "location_requirements_raw": null,
+    "salary_raw": null,
+    "employment_type": [
+      "INTERN"
+    ],
+    "url": "https://uk.linkedin.com/jobs/view/school-cleaner-at-g4s-4400350183",
+    "source_type": "jobboard",
+    "source": "linkedin",
+    "source_domain": "uk.linkedin.com",
+    "organization_logo": "https://media.licdn.com/dms/image/v2/C4D0BAQETS6olQQxbHA/company-logo_200_200/company-logo_200_200/0/1635942711203/g4s_logo?e=2147483647&v=beta&t=G4khL_njLn8xIfga_-Ygu5PwtehFScYKmDaw6HSKyCw",
+    "cities_derived": [
+      "London"
+    ],
+    "counties_derived": [
+      "Greater London"
+    ],
+    "regions_derived": [
+      "England"
+    ],
+    "countries_derived": [
+      "United Kingdom"
+    ],
+    "locations_derived": [
+      "London, England, United Kingdom"
+    ],
+    "timezones_derived": [
+      "Europe/London"
+    ],
+    "lats_derived": [
+      51.5074456
+    ],
+    "lngs_derived": [
+      -0.1277653
+    ],
+    "remote_derived": false,
+    "recruiter_name": null,
+    "recruiter_title": null,
+    "recruiter_url": null,
+    "linkedin_org_employees": 115609,
+    "linkedin_org_url": "http://www.g4s.com",
+    "linkedin_org_size": "10,001+ employees",
+    "linkedin_org_slogan": null,
+    "linkedin_org_industry": "Security and Investigations",
+    "linkedin_org_followers": null,
+    "linkedin_org_headquarters": "London",
+    "linkedin_org_type": "Privately Held",
+    "linkedin_org_foundeddate": "",
+    "linkedin_org_specialties": [
+      "electronic monitoring",
+      "security services",
+      "secure solutions",
+      "youth custody and treatment programs",
+      "cash solutions",
+      "manned guarding",
+      "Integrated Technology",
+      "Access control",
+      "and Risk-based planning"
+    ],
+    "linkedin_org_locations": [
+      "6th Floor, 50 Broadway, London, SW1H 0DB, GB",
+      "Avenida El Sol 916, Chorrillos, Lima 15054, PE",
+      "Tower 2, Cheung Sha Wan Plaza, Unit 1001 - 1009, 10/F, 833, Cheung Sha Wan Rd, Lai Chi Kok, HK",
+      "Bylsbridge Office Park, Building 11, 13 Candela Street,, Highveld Extension 73, Centurion, 0157, Highveld Ext 73, Centurion 0157, ZA",
+      "G4S, Av. Paulista, 453, Bela Vista, São Paulo  SP, 01311-000, BR",
+      "616 St Kilda Rd, Melbourne , VIC 3004, AU",
+      "Roskildevej 157, 2620 Albertslund, DK",
+      "Hogehilweg 12, Amsterdam, North Holland 1101 CD, NL"
+    ],
+    "linkedin_org_description": "G4S is a leading security and facility services company that provides proactive security services and cutting-edge smart technology to deliver tailored, integrated security solutions that allow clients to focus on their core business. Through a global workforce of approximately 800,000 people, we leverage best practices in communities all over the world. With revenues at approximately $20 billion, we are supported by efficient processes and systems that can only come with scale to help deliver our promise locally: keeping people safe so our communities can thrive. For more information on G4S, visit www.g4s.com.",
+    "linkedin_org_recruitment_agency_derived": false,
+    "seniority": "Entry level",
+    "directapply": false,
+    "linkedin_org_slug": "g4s",
+    "no_jb_schema": null,
+    "external_apply_url": null,
+    "ats_duplicate": false,
+    "linkedin_id": 4400350183
+  },
+  {
+    "id": "2100758802",
+    "date_posted": "2026-04-10T01:35:15",
+    "date_created": "2026-04-10T01:36:47.05733",
+    "title": "Cleaner - Healthcare",
+    "organization": "G4S",
+    "organization_url": "https://www.linkedin.com/company/g4s",
+    "date_validthrough": "2026-05-10T01:35:15",
+    "locations_raw": [
+      {
+        "@type": "Place",
+        "address": {
+          "@type": "PostalAddress",
+          "addressCountry": "GB",
+          "addressLocality": "Oxford",
+          "addressRegion": null,
+          "streetAddress": null
+        },
+        "latitude": 51.75149,
+        "longitude": -1.2561604
+      }
+    ],
+    "location_type": null,
+    "location_requirements_raw": null,
+    "salary_raw": null,
+    "employment_type": [
+      "INTERN"
+    ],
+    "url": "https://uk.linkedin.com/jobs/view/cleaner-healthcare-at-g4s-4400336734",
+    "source_type": "jobboard",
+    "source": "linkedin",
+    "source_domain": "uk.linkedin.com",
+    "organization_logo": "https://media.licdn.com/dms/image/v2/C4D0BAQETS6olQQxbHA/company-logo_200_200/company-logo_200_200/0/1635942711203/g4s_logo?e=2147483647&v=beta&t=G4khL_njLn8xIfga_-Ygu5PwtehFScYKmDaw6HSKyCw",
+    "cities_derived": [
+      "Oxford"
+    ],
+    "counties_derived": [
+      "Oxfordshire"
+    ],
+    "regions_derived": [
+      "England"
+    ],
+    "countries_derived": [
+      "United Kingdom"
+    ],
+    "locations_derived": [
+      "Oxford, England, United Kingdom"
+    ],
+    "timezones_derived": [
+      "Europe/London"
+    ],
+    "lats_derived": [
+      51.7520131
+    ],
+    "lngs_derived": [
+      -1.2578499
+    ],
+    "remote_derived": false,
+    "recruiter_name": null,
+    "recruiter_title": null,
+    "recruiter_url": null,
+    "linkedin_org_employees": 115609,
+    "linkedin_org_url": "http://www.g4s.com",
+    "linkedin_org_size": "10,001+ employees",
+    "linkedin_org_slogan": null,
+    "linkedin_org_industry": "Security and Investigations",
+    "linkedin_org_followers": null,
+    "linkedin_org_headquarters": "London",
+    "linkedin_org_type": "Privately Held",
+    "linkedin_org_foundeddate": "",
+    "linkedin_org_specialties": [
+      "electronic monitoring",
+      "security services",
+      "secure solutions",
+      "youth custody and treatment programs",
+      "cash solutions",
+      "manned guarding",
+      "Integrated Technology",
+      "Access control",
+      "and Risk-based planning"
+    ],
+    "linkedin_org_locations": [
+      "6th Floor, 50 Broadway, London, SW1H 0DB, GB",
+      "Avenida El Sol 916, Chorrillos, Lima 15054, PE",
+      "Tower 2, Cheung Sha Wan Plaza, Unit 1001 - 1009, 10/F, 833, Cheung Sha Wan Rd, Lai Chi Kok, HK",
+      "Bylsbridge Office Park, Building 11, 13 Candela Street,, Highveld Extension 73, Centurion, 0157, Highveld Ext 73, Centurion 0157, ZA",
+      "G4S, Av. Paulista, 453, Bela Vista, São Paulo  SP, 01311-000, BR",
+      "616 St Kilda Rd, Melbourne , VIC 3004, AU",
+      "Roskildevej 157, 2620 Albertslund, DK",
+      "Hogehilweg 12, Amsterdam, North Holland 1101 CD, NL"
+    ],
+    "linkedin_org_description": "G4S is a leading security and facility services company that provides proactive security services and cutting-edge smart technology to deliver tailored, integrated security solutions that allow clients to focus on their core business. Through a global workforce of approximately 800,000 people, we leverage best practices in communities all over the world. With revenues at approximately $20 billion, we are supported by efficient processes and systems that can only come with scale to help deliver our promise locally: keeping people safe so our communities can thrive. For more information on G4S, visit www.g4s.com.",
+    "linkedin_org_recruitment_agency_derived": false,
+    "seniority": "Entry level",
+    "directapply": false,
+    "linkedin_org_slug": "g4s",
+    "no_jb_schema": null,
+    "external_apply_url": null,
+    "ats_duplicate": false,
+    "linkedin_id": 4400336734
+  },
+  {
+    "id": "2100759434",
+    "date_posted": "2026-04-10T01:34:53",
+    "date_created": "2026-04-10T01:36:59.411017",
+    "title": "QC - Stagiaire Développeur Frontend (Angular)",
+    "organization": "KPMG Canada",
+    "organization_url": "https://www.linkedin.com/company/kpmg-canada",
+    "date_validthrough": "2026-05-10T01:34:53",
+    "locations_raw": [
+      {
+        "@type": "Place",
+        "address": {
+          "@type": "PostalAddress",
+          "addressCountry": "CA",
+          "addressLocality": "Montreal",
+          "addressRegion": "QC",
+          "streetAddress": null
+        },
+        "latitude": 45.504524,
+        "longitude": -73.57099
+      }
+    ],
+    "location_type": null,
+    "location_requirements_raw": null,
+    "salary_raw": null,
+    "employment_type": [
+      "INTERN"
+    ],
+    "url": "https://ca.linkedin.com/jobs/view/qc-stagiaire-d%C3%A9veloppeur-frontend-angular-at-kpmg-canada-4400333869",
+    "source_type": "jobboard",
+    "source": "linkedin",
+    "source_domain": "ca.linkedin.com",
+    "organization_logo": "https://media.licdn.com/dms/image/v2/C560BAQEtewkboWYBMA/company-logo_200_200/company-logo_200_200/0/1660746559659/kpmg_canada_logo?e=2147483647&v=beta&t=QHG9K4SaR1wFjAB2il2ICQmMu310Jw78Cm1odpRnqxo",
+    "cities_derived": [
+      "Montreal"
+    ],
+    "counties_derived": [
+      "Urban agglomeration of Montreal"
+    ],
+    "regions_derived": [
+      "Quebec"
+    ],
+    "countries_derived": [
+      "Canada"
+    ],
+    "locations_derived": [
+      "Montreal, Quebec, Canada"
+    ],
+    "timezones_derived": [
+      "America/Toronto"
+    ],
+    "lats_derived": [
+      45.5031824
+    ],
+    "lngs_derived": [
+      -73.5698065
+    ],
+    "remote_derived": false,
+    "recruiter_name": null,
+    "recruiter_title": null,
+    "recruiter_url": null,
+    "linkedin_org_employees": 9945,
+    "linkedin_org_url": "https://kpmg.com/ca/en.html",
+    "linkedin_org_size": "10,001+ employees",
+    "linkedin_org_slogan": "KPMG continues to build on our member firms'​ successes thanks to our clear vision, maintained values, and our people.",
+    "linkedin_org_industry": "Financial Services",
+    "linkedin_org_followers": 407353,
+    "linkedin_org_headquarters": "Toronto, Ontario",
+    "linkedin_org_type": "Partnership",
+    "linkedin_org_foundeddate": "",
+    "linkedin_org_specialties": [
+      "Audit",
+      "Tax",
+      "Advisory",
+      "KPMG Enterprise",
+      "Vérification",
+      "Fiscalité",
+      "Services-conseils",
+      "and KPMG Entreprise"
+    ],
+    "linkedin_org_locations": [
+      "333 Bay Street, Suite 4600, Toronto, Ontario M5H 2S5, CA",
+      "600 De Maisonneuve Blvd. West, Suite 1500, Montréal, Québec H3A 0A3, CA",
+      "777 Dunsmuir Street, Vancouver, British Columbia V7Y 1K3, CA",
+      "Suite 2700, Bow Valley Square, 205 - 5th Avenue SW, Calgary, Alberta T2P 4B9, CA",
+      "140 Water St, St John's, NL A1C 6H6, CA",
+      "100 New Park Pl, Vaughan, ON L4K 0J3, CA",
+      "3200 Deziel Dr, Windsor, ON N8W 5K8, CA",
+      "21 King St W, Hamilton, ON L8P 4W7, CA",
+      "10175 101 St NW, Edmonton, AB T5J 0H3, CA",
+      "8506 200 St, Langley, BC V2Y 0M1, CA",
+      "1959 Upper Water St, Halifax, NS B3J 3N2, CA",
+      "730 View St, Victoria, BC V8W 3Y7, CA"
+    ],
+    "linkedin_org_description": "KPMG LLP is the Canadian member firm of KPMG International. We provide Audit, Tax, and Advisory services to many of the public and private business, not-for profit, and public sector organizations in Canada. Nationally, there are 40 offices and over 700 partners and more than 10,000 employees working together to help Canadian businesses achieve their goals. Leveraging the skills, knowledge and passion of our firm and our people allows us to serve our clients with uncompromising professionalism, cutting through complexity to provide valuable insight—in Canada and around the world. \n\nKPMG s.r.l./S.E.N.C.R.L. est le cabinet canadien membre de KPMG International Cooperative (« KPMG International »). Nous offrons des services professionnels en audit et en fiscalité ainsi que des services-conseils à une vaste clientèle composée notamment de sociétés ouvertes et fermées, d’organismes sans but lucratif et d’organisations du secteur public au Canada. KPMG compte 40 bureaux à l’échelle nationale, au sein desquels collaborent plus de 700 associés et plus de 10 000 employés pour aider les sociétés canadiennes à atteindre leurs objectifs. Nous misons sur les compétences et le savoir-faire de notre équipe pour servir nos clients − au Canada et ailleurs dans le monde − avec rigueur et professionnalisme. Notre mission première : simplifier la complexité en proposant des perspectives éclairantes.",
+    "linkedin_org_recruitment_agency_derived": false,
+    "seniority": "Not Applicable",
+    "directapply": false,
+    "linkedin_org_slug": "kpmg-canada",
+    "no_jb_schema": null,
+    "external_apply_url": null,
+    "ats_duplicate": false,
+    "linkedin_id": 4400333869
+  },
+  {
+    "id": "2100780529",
+    "date_posted": "2026-04-10T01:34:51",
+    "date_created": "2026-04-10T01:45:28.354852",
+    "title": "Senior Financial Analyst",
+    "organization": "Lockheed Martin",
+    "organization_url": "https://www.linkedin.com/company/lockheed-martin",
+    "date_validthrough": "2026-05-10T01:34:51",
+    "locations_raw": [
+      {
+        "@type": "Place",
+        "address": {
+          "@type": "PostalAddress",
+          "addressCountry": "US",
+          "addressLocality": "Littleton",
+          "addressRegion": "CO",
+          "streetAddress": null
+        },
+        "latitude": 39.61265,
+        "longitude": -105.0162
+      }
+    ],
+    "location_type": null,
+    "location_requirements_raw": null,
+    "salary_raw": null,
+    "employment_type": [
+      "INTERN"
+    ],
+    "url": "https://www.linkedin.com/jobs/view/senior-financial-analyst-at-lockheed-martin-4400335787",
+    "source_type": "jobboard",
+    "source": "linkedin",
+    "source_domain": "linkedin.com",
+    "organization_logo": "https://media.licdn.com/dms/image/v2/C4E0BAQHF1YKEZdN4LA/company-logo_200_200/company-logo_200_200/0/1668532986109/lockheed_martin_logo?e=2147483647&v=beta&t=DdX1l_F2KdvDTFOgONRczO6QzrdVbmG0rFz59uuiMIw",
+    "cities_derived": [
+      "Littleton"
+    ],
+    "counties_derived": [
+      "Arapahoe County"
+    ],
+    "regions_derived": [
+      "Colorado"
+    ],
+    "countries_derived": [
+      "United States"
+    ],
+    "locations_derived": [
+      "Littleton, Colorado, United States"
+    ],
+    "timezones_derived": [
+      "America/Denver"
+    ],
+    "lats_derived": [
+      39.613321
+    ],
+    "lngs_derived": [
+      -105.016649
+    ],
+    "remote_derived": false,
+    "recruiter_name": null,
+    "recruiter_title": null,
+    "recruiter_url": null,
+    "linkedin_org_employees": 107477,
+    "linkedin_org_url": "https://www.lockheedmartin.com",
+    "linkedin_org_size": "10,001+ employees",
+    "linkedin_org_slogan": "We specialize in defense tech, connecting customers with integrated solutions to ensure they stay ahead of ready.",
+    "linkedin_org_industry": "Defense and Space Manufacturing",
+    "linkedin_org_followers": 3152348,
+    "linkedin_org_headquarters": "Bethesda, MD",
+    "linkedin_org_type": "Public Company",
+    "linkedin_org_foundeddate": "1912",
+    "linkedin_org_specialties": [
+      "Aeronautics",
+      "Global Security",
+      "Space Systems",
+      "Defense",
+      "Advanced Technology",
+      "Cyber Security",
+      "Innovation",
+      "Rotary Wing",
+      "Aerospace",
+      "Energy",
+      "Space Exploration",
+      "Military Research",
+      "Maritime Systems",
+      "Aviation",
+      "Commercial Aircraft",
+      "Autonomous Systems",
+      "C4ISR",
+      "STEM",
+      "Engineering",
+      "and Artificial intelligence"
+    ],
+    "linkedin_org_locations": [
+      "6801 Rockledge Drive, Bethesda, MD 20817, US",
+      "5600 W Sand Lake Rd, Orlando, FL 32819, US",
+      "1902 W Freeway St, Grand Prairie, TX 75051, US",
+      "459 Kennedy Dr, Archbald, PA 18403, US",
+      "40 Highfield Park Dr, Halifax, NS B3A 0A3, CA"
+    ],
+    "linkedin_org_description": "The world relies on what we do. \n\nHeadquartered in Bethesda, Maryland, with offices across the U.S. and around the globe, our team delivers solutions that strengthen national security, shape industries and push engineering  and technology to new levels. We collaborate to win. We put our customers first. And we perform with excellence.\n\nThe best careers are built at Lockheed Martin. Join us.",
+    "linkedin_org_recruitment_agency_derived": false,
+    "seniority": "Mid-Senior level",
+    "directapply": false,
+    "linkedin_org_slug": "lockheed-martin",
+    "no_jb_schema": null,
+    "external_apply_url": null,
+    "ats_duplicate": false,
+    "linkedin_id": 4400335787
+  },
+  {
+    "id": "2100802492",
+    "date_posted": "2026-04-10T01:34:24",
+    "date_created": "2026-04-10T01:54:48.623546",
+    "title": "Gestionnaire de Paie en alternance F/H",
+    "organization": "Walter Learning",
+    "organization_url": "https://www.linkedin.com/company/walter-learning",
+    "date_validthrough": "2026-05-08T14:13:03",
+    "locations_raw": [
+      {
+        "@type": "Place",
+        "address": {
+          "@type": "PostalAddress",
+          "addressCountry": "FR",
+          "addressLocality": "Le Havre",
+          "addressRegion": null,
+          "streetAddress": null
+        },
+        "latitude": 49.49259,
+        "longitude": 0.1065027
+      }
+    ],
+    "location_type": null,
+    "location_requirements_raw": null,
+    "salary_raw": {
+      "@type": "MonetaryAmount",
+      "currency": "EUR",
+      "value": {
+        "@type": "QuantitativeValue",
+        "minValue": 760,
+        "maxValue": 1802,
+        "unitText": "MONTH"
+      }
+    },
+    "employment_type": [
+      "INTERN"
+    ],
+    "url": "https://fr.linkedin.com/jobs/view/gestionnaire-de-paie-en-alternance-f-h-at-walter-learning-4400340577",
+    "source_type": "jobboard",
+    "source": "linkedin",
+    "source_domain": "fr.linkedin.com",
+    "organization_logo": "https://media.licdn.com/dms/image/v2/D560BAQFNzoMo8i7lCA/company-logo_200_200/B56Zq6FKVwIYAI-/0/1764058507360/walter_learning_logo?e=2147483647&v=beta&t=CnI3n2Llpo4LYCmo7EHNrTuJc3Yu8dkpSV_Qaug4_s8",
+    "cities_derived": [
+      "Le Havre"
+    ],
+    "counties_derived": [
+      "Seine-Maritime"
+    ],
+    "regions_derived": [
+      "Normandy"
+    ],
+    "countries_derived": [
+      "France"
+    ],
+    "locations_derived": [
+      "Le Havre, Normandy, France"
+    ],
+    "timezones_derived": [
+      "Europe/Paris"
+    ],
+    "lats_derived": [
+      49.4938975
+    ],
+    "lngs_derived": [
+      0.1079732
+    ],
+    "remote_derived": false,
+    "recruiter_name": null,
+    "recruiter_title": null,
+    "recruiter_url": null,
+    "linkedin_org_employees": 204,
+    "linkedin_org_url": "https://walter-learning.com",
+    "linkedin_org_size": "51-200 employees",
+    "linkedin_org_slogan": "Apprenez autrement & formez-vous auprès des meilleurs 🤝 \nRejoignez-nous, on recrute ! ",
+    "linkedin_org_industry": "Professional Training and Coaching",
+    "linkedin_org_followers": 8118,
+    "linkedin_org_headquarters": "Marseille, Provence-Alpes-Côte d'Azur",
+    "linkedin_org_type": "Privately Held",
+    "linkedin_org_foundeddate": "2019",
+    "linkedin_org_specialties": [
+      ""
+    ],
+    "linkedin_org_locations": [
+      "467, Avenue du Prado, Marseille, Provence-Alpes-Côte d'Azur 13008, FR",
+      "Calle de San Bernardo, Madrid, Community of Madrid, ES",
+      "101, Rue Réaumur, Paris, Île-de-France 75002, FR",
+      "125 l'allée francois aubrun, Parc des Lauves, Le Tholonet, 13100, FR"
+    ],
+    "linkedin_org_description": "On recrute !!  🚀\n\n✨ N'hésitez pas à aller sur notre site carrière ✨\nhttps://walter-learning.com/career\n\nDe nombreux postes à pourvoir en France mais aussi en Espagne  ! \n\nWalter Learning conçoit, produit et dispense des formations en ligne à destination des professionnels.\n\n🎯 Nous souhaitons permettre à tous les professionnels de progresser, en approfondissant leurs connaissances et leurs compétences tout en s’ouvrant à de nouvelles perspectives professionnelles.\n\n👉 Les formations Walter, c’est :\n・Les meilleurs experts sur un sujet donné ;\n・Une qualité audio-visuelle inspirée du cinéma documentaire ;\n・Une approche pédagogique pensée pour le e-learning ;\n・Un expérience d’apprentissage souple et accessible ;\n・Un support apprenants accessible et humain, de l’inscription à la certification.",
+    "linkedin_org_recruitment_agency_derived": false,
+    "seniority": "Premier emploi",
+    "directapply": false,
+    "linkedin_org_slug": "walter-learning",
+    "no_jb_schema": null,
+    "external_apply_url": null,
+    "ats_duplicate": true,
+    "linkedin_id": 4400340577
+  },
+  {
+    "id": "2100802525",
+    "date_posted": "2026-04-10T01:34:24",
+    "date_created": "2026-04-10T01:54:52.120012",
+    "title": "Auxiliaire de Crèche en alternance F/H",
+    "organization": "Walter Learning",
+    "organization_url": "https://www.linkedin.com/company/walter-learning",
+    "date_validthrough": "2026-05-07T14:37:34",
+    "locations_raw": [
+      {
+        "@type": "Place",
+        "address": {
+          "@type": "PostalAddress",
+          "addressCountry": "FR",
+          "addressLocality": "Nîmes",
+          "addressRegion": null,
+          "streetAddress": null
+        },
+        "latitude": 43.861084,
+        "longitude": 4.2916336
+      }
+    ],
+    "location_type": null,
+    "location_requirements_raw": null,
+    "salary_raw": {
+      "@type": "MonetaryAmount",
+      "currency": "EUR",
+      "value": {
+        "@type": "QuantitativeValue",
+        "minValue": 760,
+        "maxValue": 1802,
+        "unitText": "MONTH"
+      }
+    },
+    "employment_type": [
+      "INTERN"
+    ],
+    "url": "https://fr.linkedin.com/jobs/view/auxiliaire-de-cr%C3%A8che-en-alternance-f-h-at-walter-learning-4400333891",
+    "source_type": "jobboard",
+    "source": "linkedin",
+    "source_domain": "fr.linkedin.com",
+    "organization_logo": "https://media.licdn.com/dms/image/v2/D560BAQFNzoMo8i7lCA/company-logo_200_200/B56Zq6FKVwIYAI-/0/1764058507360/walter_learning_logo?e=2147483647&v=beta&t=CnI3n2Llpo4LYCmo7EHNrTuJc3Yu8dkpSV_Qaug4_s8",
+    "cities_derived": [
+      "Nîmes"
+    ],
+    "counties_derived": [
+      "Gard"
+    ],
+    "regions_derived": [
+      "Occitania"
+    ],
+    "countries_derived": [
+      "France"
+    ],
+    "locations_derived": [
+      "Nîmes, Occitania, France"
+    ],
+    "timezones_derived": [
+      "Europe/Paris"
+    ],
+    "lats_derived": [
+      43.8374249
+    ],
+    "lngs_derived": [
+      4.3600687
+    ],
+    "remote_derived": false,
+    "recruiter_name": null,
+    "recruiter_title": null,
+    "recruiter_url": null,
+    "linkedin_org_employees": 204,
+    "linkedin_org_url": "https://walter-learning.com",
+    "linkedin_org_size": "51-200 employees",
+    "linkedin_org_slogan": "Apprenez autrement & formez-vous auprès des meilleurs 🤝 \nRejoignez-nous, on recrute ! ",
+    "linkedin_org_industry": "Professional Training and Coaching",
+    "linkedin_org_followers": 8118,
+    "linkedin_org_headquarters": "Marseille, Provence-Alpes-Côte d'Azur",
+    "linkedin_org_type": "Privately Held",
+    "linkedin_org_foundeddate": "2019",
+    "linkedin_org_specialties": [
+      ""
+    ],
+    "linkedin_org_locations": [
+      "467, Avenue du Prado, Marseille, Provence-Alpes-Côte d'Azur 13008, FR",
+      "Calle de San Bernardo, Madrid, Community of Madrid, ES",
+      "101, Rue Réaumur, Paris, Île-de-France 75002, FR",
+      "125 l'allée francois aubrun, Parc des Lauves, Le Tholonet, 13100, FR"
+    ],
+    "linkedin_org_description": "On recrute !!  🚀\n\n✨ N'hésitez pas à aller sur notre site carrière ✨\nhttps://walter-learning.com/career\n\nDe nombreux postes à pourvoir en France mais aussi en Espagne  ! \n\nWalter Learning conçoit, produit et dispense des formations en ligne à destination des professionnels.\n\n🎯 Nous souhaitons permettre à tous les professionnels de progresser, en approfondissant leurs connaissances et leurs compétences tout en s’ouvrant à de nouvelles perspectives professionnelles.\n\n👉 Les formations Walter, c’est :\n・Les meilleurs experts sur un sujet donné ;\n・Une qualité audio-visuelle inspirée du cinéma documentaire ;\n・Une approche pédagogique pensée pour le e-learning ;\n・Un expérience d’apprentissage souple et accessible ;\n・Un support apprenants accessible et humain, de l’inscription à la certification.",
+    "linkedin_org_recruitment_agency_derived": false,
+    "seniority": "Premier emploi",
+    "directapply": false,
+    "linkedin_org_slug": "walter-learning",
+    "no_jb_schema": null,
+    "external_apply_url": null,
+    "ats_duplicate": true,
+    "linkedin_id": 4400333891
+  },
+  {
+    "id": "2100802606",
+    "date_posted": "2026-04-10T01:34:24",
+    "date_created": "2026-04-10T01:54:57.997433",
+    "title": "Gestionnaire de Paie en alternance F/H",
+    "organization": "Walter Learning",
+    "organization_url": "https://www.linkedin.com/company/walter-learning",
+    "date_validthrough": "2026-05-08T19:34:05",
+    "locations_raw": [
+      {
+        "@type": "Place",
+        "address": {
+          "@type": "PostalAddress",
+          "addressCountry": "FR",
+          "addressLocality": "Le Mans",
+          "addressRegion": null,
+          "streetAddress": null
+        },
+        "latitude": 47.992634,
+        "longitude": 0.168798
+      }
+    ],
+    "location_type": null,
+    "location_requirements_raw": null,
+    "salary_raw": {
+      "@type": "MonetaryAmount",
+      "currency": "EUR",
+      "value": {
+        "@type": "QuantitativeValue",
+        "minValue": 760,
+        "maxValue": 1802,
+        "unitText": "MONTH"
+      }
+    },
+    "employment_type": [
+      "INTERN"
+    ],
+    "url": "https://fr.linkedin.com/jobs/view/gestionnaire-de-paie-en-alternance-f-h-at-walter-learning-4400343512",
+    "source_type": "jobboard",
+    "source": "linkedin",
+    "source_domain": "fr.linkedin.com",
+    "organization_logo": "https://media.licdn.com/dms/image/v2/D560BAQFNzoMo8i7lCA/company-logo_200_200/B56Zq6FKVwIYAI-/0/1764058507360/walter_learning_logo?e=2147483647&v=beta&t=CnI3n2Llpo4LYCmo7EHNrTuJc3Yu8dkpSV_Qaug4_s8",
+    "cities_derived": [
+      "Le Mans"
+    ],
+    "counties_derived": [
+      "Sarthe"
+    ],
+    "regions_derived": [
+      "Pays de la Loire"
+    ],
+    "countries_derived": [
+      "France"
+    ],
+    "locations_derived": [
+      "Le Mans, Pays de la Loire, France"
+    ],
+    "timezones_derived": [
+      "Europe/Paris"
+    ],
+    "lats_derived": [
+      48.0073849
+    ],
+    "lngs_derived": [
+      0.1967849
+    ],
+    "remote_derived": false,
+    "recruiter_name": null,
+    "recruiter_title": null,
+    "recruiter_url": null,
+    "linkedin_org_employees": 204,
+    "linkedin_org_url": "https://walter-learning.com",
+    "linkedin_org_size": "51-200 employees",
+    "linkedin_org_slogan": "Apprenez autrement & formez-vous auprès des meilleurs 🤝 \nRejoignez-nous, on recrute ! ",
+    "linkedin_org_industry": "Professional Training and Coaching",
+    "linkedin_org_followers": 8118,
+    "linkedin_org_headquarters": "Marseille, Provence-Alpes-Côte d'Azur",
+    "linkedin_org_type": "Privately Held",
+    "linkedin_org_foundeddate": "2019",
+    "linkedin_org_specialties": [
+      ""
+    ],
+    "linkedin_org_locations": [
+      "467, Avenue du Prado, Marseille, Provence-Alpes-Côte d'Azur 13008, FR",
+      "Calle de San Bernardo, Madrid, Community of Madrid, ES",
+      "101, Rue Réaumur, Paris, Île-de-France 75002, FR",
+      "125 l'allée francois aubrun, Parc des Lauves, Le Tholonet, 13100, FR"
+    ],
+    "linkedin_org_description": "On recrute !!  🚀\n\n✨ N'hésitez pas à aller sur notre site carrière ✨\nhttps://walter-learning.com/career\n\nDe nombreux postes à pourvoir en France mais aussi en Espagne  ! \n\nWalter Learning conçoit, produit et dispense des formations en ligne à destination des professionnels.\n\n🎯 Nous souhaitons permettre à tous les professionnels de progresser, en approfondissant leurs connaissances et leurs compétences tout en s’ouvrant à de nouvelles perspectives professionnelles.\n\n👉 Les formations Walter, c’est :\n・Les meilleurs experts sur un sujet donné ;\n・Une qualité audio-visuelle inspirée du cinéma documentaire ;\n・Une approche pédagogique pensée pour le e-learning ;\n・Un expérience d’apprentissage souple et accessible ;\n・Un support apprenants accessible et humain, de l’inscription à la certification.",
+    "linkedin_org_recruitment_agency_derived": false,
+    "seniority": "Premier emploi",
+    "directapply": false,
+    "linkedin_org_slug": "walter-learning",
+    "no_jb_schema": null,
+    "external_apply_url": null,
+    "ats_duplicate": true,
+    "linkedin_id": 4400343512
+  }
+]

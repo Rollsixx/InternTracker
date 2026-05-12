@@ -80,6 +80,7 @@ class AppStrings {
   static const String password = 'Password';
   static const String confirmPassword = 'Confirm Password';
   static const String logout = 'Logout';
+  static const String adminCode = 'Admin Code (Optional)';
 
   static const String dashboard = 'Dashboard';
   static const String internships = 'Internships';
@@ -135,6 +136,21 @@ class AppStrings {
   static const String contactAdded = 'Contact added successfully';
   static const String contactUpdated = 'Contact updated successfully';
   static const String contactDeleted = 'Contact deleted successfully';
+  static const String profileUpdated = 'Profile updated successfully';
+  static const String invalidAdminCode = 'Invalid admin code';
+  static const String displayNameRequired = 'Display name is required';
+}
+
+class AppConfig {
+  static const String adminSecretCode = 'DORSU_ADMIN';
+}
+
+class YearLevels {
+  static const List<String> all = ['1', '2', '3', '4', '5'];
+
+  static String getDisplayName(String year) {
+    return 'Year $year';
+  }
 }
 
 class AppDimensions {

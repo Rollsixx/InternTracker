@@ -1,40 +1,60 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/internship_model.dart';
+import '../models/internship_item.dart';
+import '../models/app_notification.dart';
 import '../services/internship_service.dart';
-import '../services/notification_service.dart';
+import '../services/saved_internship_service.dart';
+import '../services/notification_service.dart' as local;
+import '../services/notification_center_service.dart';
 
 class InternshipProvider extends ChangeNotifier {
   final InternshipService _internshipService = InternshipService();
-  final NotificationService _notificationService = NotificationService();
+  final local.NotificationService _notificationService =
+      local.NotificationService();
+  final SavedInternshipService _savedService = SavedInternshipService();
+  final NotificationCenterService _notificationCenterService =
+      NotificationCenterService();
   final Uuid _uuid = const Uuid();
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   List<InternshipModel> _internships = [];
+  List<Map<String, dynamic>> _savedInternships = [];
   List<InternshipModel> _deadlineInternships = [];
   Map<String, int> _statusCounts = {'total': 0};
   bool _isLoading = false;
   String? _error;
   String? _currentFilter;
-  bool _isInitialized = false;
   String? _currentUserId;
 
   StreamSubscription<List<InternshipModel>>? _internshipsSubscription;
   StreamSubscription<List<InternshipModel>>? _deadlinesSubscription;
+  StreamSubscription<QuerySnapshot>? _savedSubscription;
 
   List<InternshipModel> get internships => _internships;
+  List<Map<String, dynamic>> get savedInternships => _savedInternships;
   List<InternshipModel> get deadlineInternships => _deadlineInternships;
   Map<String, int> get statusCounts => _statusCounts;
   bool get isLoading => _isLoading;
   String? get error => _error;
   String? get currentFilter => _currentFilter;
 
-  void initialize(String userId) {
-    if (_isInitialized && _currentUserId == userId) return;
+  List<InternshipItem> get allItems {
+    final tracked = _internships
+        .map((i) => InternshipItem.fromTracked(i))
+        .toList();
+    final saved = _savedInternships
+        .map((i) => InternshipItem.fromSaved(i))
+        .toList();
+    return [...tracked, ...saved];
+  }
 
+  void initialize(String userId) {
     _cancelSubscriptions();
+    _clearData();
     _currentUserId = userId;
-    _isInitialized = true;
 
     _internshipsSubscription = _internshipService.getInternships(userId).listen(
       (internships) {
@@ -50,13 +70,59 @@ class InternshipProvider extends ChangeNotifier {
           _deadlineInternships = internships;
           notifyListeners();
         });
+
+    _deadlinesSubscription = _internshipService
+        .getInternshipsWithDeadlines(userId)
+        .listen((internships) {
+          _deadlineInternships = internships;
+          notifyListeners();
+        });
+
+    _savedSubscription = _firestore
+        .collection('saved_internships')
+        .where('userId', isEqualTo: userId)
+        .orderBy('savedAt', descending: true)
+        .snapshots()
+        .listen((snapshot) {
+          _savedInternships = snapshot.docs.map((doc) => doc.data()).toList();
+          notifyListeners();
+        });
   }
 
   void _cancelSubscriptions() {
     _internshipsSubscription?.cancel();
     _deadlinesSubscription?.cancel();
+    _savedSubscription?.cancel();
     _internshipsSubscription = null;
     _deadlinesSubscription = null;
+    _savedSubscription = null;
+  }
+
+  void _clearData() {
+    _internships = [];
+    _savedInternships = [];
+    _deadlineInternships = [];
+    _statusCounts = {'total': 0};
+    _currentFilter = null;
+  }
+
+  void reset() {
+    _cancelSubscriptions();
+    _clearData();
+    _currentUserId = null;
+    _error = null;
+    notifyListeners();
+  }
+
+  Future<void> refresh() async {
+    if (_currentUserId != null) {
+      final userId = _currentUserId!;
+      _cancelSubscriptions();
+      _clearData();
+      _currentUserId = null;
+      await Future.delayed(const Duration(milliseconds: 300));
+      initialize(userId);
+    }
   }
 
   void _calculateStatusCounts() {
@@ -86,6 +152,14 @@ class InternshipProvider extends ChangeNotifier {
       return _internships;
     }
     return _internships.where((i) => i.status == _currentFilter).toList();
+  }
+
+  List<InternshipItem> get filteredItems {
+    final all = allItems;
+    if (_currentFilter == null || _currentFilter!.isEmpty) {
+      return all;
+    }
+    return all.where((i) => i.status == _currentFilter).toList();
   }
 
   InternshipModel? get mostRecentApplication {
@@ -211,6 +285,76 @@ class InternshipProvider extends ChangeNotifier {
       notifyListeners();
       return false;
     }
+  }
+
+  Future<bool> saveExternalInternship({
+    required String userId,
+    required String externalId,
+    required String company,
+    required String role,
+    String? location,
+    String? url,
+    String? description,
+  }) async {
+    try {
+      return await _savedService.saveInternship(
+        userId: userId,
+        externalId: externalId,
+        company: company,
+        role: role,
+        location: location,
+        url: url,
+        description: description,
+      );
+    } catch (e) {
+      _error = e.toString();
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<bool> removeSavedInternship(String userId, String externalId) async {
+    try {
+      return await _savedService.removeSavedInternship(userId, externalId);
+    } catch (e) {
+      _error = e.toString();
+      notifyListeners();
+      return false;
+    }
+  }
+
+  bool isInternshipSaved(String externalId) {
+    return _savedInternships.any((s) => s['externalId'] == externalId);
+  }
+
+  Future<void> scheduleDeadlineReminder({
+    required String internshipId,
+    required String company,
+    required String role,
+    required DateTime deadline,
+    String? userId,
+  }) async {
+    final effectiveUserId = userId ?? _currentUserId;
+    if (effectiveUserId == null) return;
+
+    final notificationId = _notificationService.generateNotificationId(
+      internshipId,
+    );
+
+    await _notificationService.scheduleDeadlineReminder(
+      id: notificationId,
+      company: company,
+      role: role,
+      deadline: deadline,
+    );
+
+    await _notificationCenterService.addNotification(
+      userId: effectiveUserId,
+      title: 'Deadline Reminder Set',
+      body: 'You\'ll be reminded about $role at $company deadline',
+      type: NotificationType.deadlineReminder,
+      relatedId: internshipId,
+    );
   }
 
   Future<bool> addContact(
