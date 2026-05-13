@@ -39,6 +39,7 @@ class UserProfileService {
     String? resumeUrl,
     String? phone,
     String? avatarUrl,
+    bool removeAvatar = false,
     String? expertise,
     List<String>? skills,
   }) async {
@@ -51,6 +52,7 @@ class UserProfileService {
       if (resumeUrl != null) updateData['resumeUrl'] = resumeUrl;
       if (phone != null) updateData['phone'] = phone;
       if (avatarUrl != null) updateData['avatarUrl'] = avatarUrl;
+      if (removeAvatar) updateData['avatarUrl'] = FieldValue.delete();
       if (expertise != null) updateData['expertise'] = expertise;
       if (skills != null) updateData['skills'] = skills;
 
@@ -96,11 +98,6 @@ class UserProfileService {
 
       final snapshot = await uploadTask;
       final downloadUrl = await snapshot.ref.getDownloadURL();
-
-      await _firestore.collection('users').doc(uid).update({
-        'avatarUrl': downloadUrl,
-        'updatedAt': Timestamp.now(),
-      });
 
       return downloadUrl;
     } catch (e) {

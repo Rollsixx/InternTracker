@@ -151,8 +151,23 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     String? avatarUrl = _currentAvatarUrl;
 
     if (_selectedImage != null) {
-      avatarUrl = await _userService.uploadProfileImage(uid, _selectedImage!);
+      final uploaded = await _userService.uploadProfileImage(uid, _selectedImage!);
+      if (uploaded == null) {
+        setState(() => _isLoading = false);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Failed to upload profile picture'),
+              backgroundColor: AppColors.error,
+            ),
+          );
+        }
+        return;
+      }
+      avatarUrl = uploaded;
     }
+
+    final removeAvatar = _currentAvatarUrl == null && _selectedImage == null;
 
     final success = await _userService.updateUserProfile(
       uid: uid,
@@ -168,6 +183,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           ? null
           : _resumeUrlController.text.trim(),
       avatarUrl: avatarUrl,
+      removeAvatar: removeAvatar,
     );
 
     if (success && mounted) {
