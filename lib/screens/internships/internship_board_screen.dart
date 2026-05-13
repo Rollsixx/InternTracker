@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_auth/firebase_auth.dart' hide AuthProvider;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:uuid/uuid.dart';
 import 'package:provider/provider.dart';
 import '../../models/board_internship.dart';
+import '../../models/expertise_category.dart';
+import '../../providers/auth_provider.dart';
 import '../../services/board_internship_service.dart';
 import '../../providers/internship_provider.dart';
 import '../../utils/constants.dart';
@@ -19,6 +21,7 @@ class InternshipBoardScreen extends StatefulWidget {
 class _InternshipBoardScreenState extends State<InternshipBoardScreen> {
   final BoardInternshipService _service = BoardInternshipService();
   String _searchQuery = '';
+  bool _showRecommendedOnly = false;
 
   @override
   Widget build(BuildContext context) {
@@ -33,23 +36,72 @@ class _InternshipBoardScreenState extends State<InternshipBoardScreen> {
       body: Column(
         children: [
           Container(
-            padding: const EdgeInsets.all(AppDimensions.paddingLarge),
+            padding: const EdgeInsets.fromLTRB(
+              AppDimensions.paddingLarge,
+              AppDimensions.paddingMedium,
+              AppDimensions.paddingLarge,
+              AppDimensions.paddingMedium,
+            ),
             color: Theme.of(context).appBarTheme.backgroundColor,
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: 'Search internships...',
-                prefixIcon: const Icon(Icons.search, color: Colors.white70),
-                hintStyle: const TextStyle(color: Colors.white70),
-                filled: true,
-                fillColor: Colors.white,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(
-                    AppDimensions.radiusMedium,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Find Opportunities',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white.withAlpha(200),
                   ),
-                  borderSide: BorderSide.none,
                 ),
-              ),
-              onChanged: (value) => setState(() => _searchQuery = value),
+                const SizedBox(height: 8),
+                TextField(
+                  decoration: InputDecoration(
+                    hintText: 'Search by role, company, or location...',
+                    prefixIcon: const Icon(Icons.search, color: Colors.grey),
+                    filled: true,
+                    fillColor: Colors.white,
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: 10,
+                      horizontal: 12,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(
+                        AppDimensions.radiusMedium,
+                      ),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                  onChanged: (value) => setState(() => _searchQuery = value),
+                ),
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Consumer<AuthProvider>(
+                    builder: (context, auth, _) {
+                      if (!auth.isStudent) return const SizedBox.shrink();
+                      final expertise = auth.userData?['expertise'] as String?;
+                      if (expertise == null || expertise.isEmpty) {
+                        return const SizedBox.shrink();
+                      }
+                      return FilterChip(
+                        label: const Text('Recommended for you'),
+                        selected: _showRecommendedOnly,
+                        selectedColor: AppColors.primary.withAlpha(40),
+                        checkmarkColor: AppColors.primary,
+                        onSelected: (val) {
+                          setState(() => _showRecommendedOnly = val);
+                        },
+                        avatar: const Icon(
+                          Icons.recommend,
+                          size: 18,
+                          color: AppColors.primary,
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
           ),
           Expanded(
@@ -99,6 +151,18 @@ class _InternshipBoardScreenState extends State<InternshipBoardScreen> {
                         company.contains(query) ||
                         location.contains(query);
                   }).toList();
+                }
+                if (_showRecommendedOnly) {
+                  final authProvider = context.read<AuthProvider>();
+                  final expertiseStr =
+                      authProvider.userData?['expertise'] as String?;
+                  final userExpertise =
+                      ExpertiseCategory.fromString(expertiseStr);
+                  if (userExpertise != null) {
+                    internships = internships.where((i) {
+                      return i.parsedExpertise == userExpertise;
+                    }).toList();
+                  }
                 }
 
                 return RefreshIndicator(

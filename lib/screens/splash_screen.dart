@@ -28,7 +28,7 @@ class _SplashScreenState extends State<SplashScreen> {
     final authProvider = context.read<AuthProvider>();
 
     if (authProvider.isAuthenticated) {
-      context.go('/dashboard');
+      context.go(authProvider.isAdmin ? '/admin' : '/dashboard');
     } else if (!hasSeenOnboarding) {
       context.go('/onboarding');
     } else {
@@ -44,17 +44,12 @@ class _SplashScreenState extends State<SplashScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Container(
-              width: 100,
-              height: 100,
-              decoration: BoxDecoration(
-                color: Colors.white.withAlpha(25),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.work_outline,
-                size: 60,
-                color: Colors.white,
+            ClipOval(
+              child: Image.asset(
+                'assets/logo white no bg.png',
+                width: 120,
+                height: 120,
+                fit: BoxFit.cover,
               ),
             ),
             const SizedBox(height: 24),

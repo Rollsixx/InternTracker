@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/internship_provider.dart';
+import '../../services/auth_service.dart';
 import '../../utils/constants.dart';
 import '../../utils/helpers.dart';
 
@@ -38,7 +39,12 @@ class _LoginScreenState extends State<LoginScreen> {
     if (success && mounted) {
       final internshipProvider = context.read<InternshipProvider>();
       internshipProvider.initialize(authProvider.user!.uid);
-      context.go('/dashboard');
+      final role = authProvider.role;
+      if (role == UserRole.admin) {
+        context.go('/admin');
+      } else {
+        context.go('/dashboard');
+      }
     } else if (mounted && authProvider.error != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -62,8 +68,15 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: 60),
-                Icon(Icons.work_outline, size: 64, color: AppColors.primary),
+                const SizedBox(height: 40),
+                ClipOval(
+                  child: Image.asset(
+                    'assets/Logo-removebg-preview - Copy.png',
+                    width: 96,
+                    height: 96,
+                    fit: BoxFit.cover,
+                  ),
+                ),
                 const SizedBox(height: 16),
                 Text(
                   AppStrings.appName,

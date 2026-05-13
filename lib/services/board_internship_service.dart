@@ -40,6 +40,7 @@ class BoardInternshipService {
     String? requirements,
     String? salary,
     String? url,
+    String? expertiseCategory,
   }) async {
     final id = _uuid.v4();
     final now = DateTime.now();
@@ -55,6 +56,7 @@ class BoardInternshipService {
       'url': url,
       'status': 'active',
       'addedBy': addedBy,
+      'expertiseCategory': expertiseCategory,
       'createdAt': Timestamp.fromDate(now),
       'updatedAt': null,
     });

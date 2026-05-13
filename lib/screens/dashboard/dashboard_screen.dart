@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../models/board_internship.dart';
+import '../../models/expertise_category.dart';
+import '../../providers/auth_provider.dart';
 import '../../providers/internship_provider.dart';
+import '../../services/board_internship_service.dart';
 import '../../utils/constants.dart';
 import '../../utils/helpers.dart';
 import '../../widgets/stat_card.dart';
@@ -132,6 +136,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   _buildPieChartLegend(statusCounts),
                   const SizedBox(height: 24),
                 ],
+                _buildRecommendedSection(),
                 if (nextDeadline != null) ...[
                   Text(
                     'Next Deadline',
@@ -190,6 +195,148 @@ class _DashboardScreenState extends State<DashboardScreen> {
           );
         },
       ),
+    );
+  }
+
+  Widget _buildRecommendedSection() {
+    final authProvider = context.watch<AuthProvider>();
+    final userData = authProvider.userData;
+    final expertiseStr = userData?['expertise'] as String?;
+
+    if (expertiseStr == null || expertiseStr.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final userExpertise = ExpertiseCategory.fromString(expertiseStr);
+    if (userExpertise == null) return const SizedBox.shrink();
+
+    final boardService = BoardInternshipService();
+    return StreamBuilder<List<BoardInternship>>(
+      stream: boardService.getActiveInternships(),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData || snapshot.data!.isEmpty) {
+          return const SizedBox.shrink();
+        }
+
+        final recommended = snapshot.data!.where((i) {
+          return i.parsedExpertise == userExpertise;
+        }).toList();
+
+        if (recommended.isEmpty) return const SizedBox.shrink();
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.recommend, color: AppColors.primary, size: 22),
+                const SizedBox(width: 8),
+                Text(
+                  'Recommended for You',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 160,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: recommended.length > 5 ? 5 : recommended.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 12),
+                itemBuilder: (context, index) {
+                  final internship = recommended[index];
+                  return GestureDetector(
+                    onTap: () => context.push('/board'),
+                    child: Container(
+                      width: 220,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary.withAlpha(10),
+                        borderRadius: BorderRadius.circular(
+                          AppDimensions.radiusMedium,
+                        ),
+                        border: Border.all(
+                          color: AppColors.primary.withAlpha(40),
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(
+                                userExpertise.icon,
+                                size: 18,
+                                color: AppColors.primary,
+                              ),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  internship.role,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13,
+                                  ),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            internship.company,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.grey[600],
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          if (internship.location != null)
+                            Text(
+                              internship.location!,
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: Colors.grey[500],
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          const Spacer(),
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.open_in_new,
+                                size: 12,
+                                color: AppColors.primary,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                'View in Board',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: AppColors.primary,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 24),
+          ],
+        );
+      },
     );
   }
 
@@ -279,7 +426,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         color: isOverdue
             ? Colors.grey[100]
             : (isUrgent
-                  ? AppColors.deadlineUrgent.withOpacity(0.1)
+                  ? AppColors.deadlineUrgent.withAlpha(26)
                   : Colors.white),
         borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
         border: Border.all(
@@ -349,7 +496,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: AppStatus.getColor(internship.status).withOpacity(0.1),
+              color: AppStatus.getColor(internship.status).withAlpha(26),
               borderRadius: BorderRadius.circular(24),
             ),
             child: Icon(

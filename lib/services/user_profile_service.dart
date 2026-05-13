@@ -39,6 +39,8 @@ class UserProfileService {
     String? resumeUrl,
     String? phone,
     String? avatarUrl,
+    String? expertise,
+    List<String>? skills,
   }) async {
     try {
       final updateData = <String, dynamic>{'updatedAt': Timestamp.now()};
@@ -49,6 +51,8 @@ class UserProfileService {
       if (resumeUrl != null) updateData['resumeUrl'] = resumeUrl;
       if (phone != null) updateData['phone'] = phone;
       if (avatarUrl != null) updateData['avatarUrl'] = avatarUrl;
+      if (expertise != null) updateData['expertise'] = expertise;
+      if (skills != null) updateData['skills'] = skills;
 
       await _firestore.collection('users').doc(uid).update(updateData);
       return true;

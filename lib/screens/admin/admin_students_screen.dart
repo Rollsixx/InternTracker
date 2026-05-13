@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../models/expertise_category.dart';
 import '../../utils/constants.dart';
 
 class AdminStudentsScreen extends StatefulWidget {
@@ -14,98 +15,89 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('Manage Students'),
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-        elevation: 0,
-      ),
-      body: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(AppDimensions.paddingLarge),
-            color: AppColors.primary,
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: 'Search students...',
-                prefixIcon: const Icon(Icons.search),
-                filled: true,
-                fillColor: Colors.white,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(
-                    AppDimensions.radiusMedium,
-                  ),
-                  borderSide: BorderSide.none,
+    return Column(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(AppDimensions.paddingLarge),
+          color: AppColors.primary,
+          child: TextField(
+            decoration: InputDecoration(
+              hintText: 'Search students...',
+              prefixIcon: const Icon(Icons.search),
+              filled: true,
+              fillColor: Colors.white,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(
+                  AppDimensions.radiusMedium,
                 ),
+                borderSide: BorderSide.none,
               ),
-              onChanged: (value) => setState(() => _searchQuery = value),
             ),
+            onChanged: (value) => setState(() => _searchQuery = value),
           ),
-          Expanded(
-            child: StreamBuilder<QuerySnapshot>(
-              stream: FirebaseFirestore.instance
-                  .collection('users')
-                  .where('role', isEqualTo: 'student')
-                  .orderBy('createdAt', descending: true)
-                  .snapshots(),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
-                }
+        ),
+        Expanded(
+          child: StreamBuilder<QuerySnapshot>(
+            stream: FirebaseFirestore.instance
+                .collection('users')
+                .where('role', isEqualTo: 'student')
+                .orderBy('createdAt', descending: true)
+                .snapshots(),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              }
 
-                if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-                  return Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.people_outline,
-                          size: 64,
-                          color: Colors.grey[400],
+              if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                return Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.people_outline,
+                        size: 64,
+                        color: Colors.grey[400],
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'No students found',
+                        style: TextStyle(
+                          fontSize: 18,
+                          color: Colors.grey[600],
                         ),
-                        const SizedBox(height: 16),
-                        Text(
-                          'No students found',
-                          style: TextStyle(
-                            fontSize: 18,
-                            color: Colors.grey[600],
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                }
-
-                final students = snapshot.data!.docs
-                    .map((doc) => doc.data() as Map<String, dynamic>)
-                    .where((data) {
-                      if (_searchQuery.isEmpty) return true;
-                      final name = (data['displayName'] ?? '')
-                          .toString()
-                          .toLowerCase();
-                      final email = (data['email'] ?? '')
-                          .toString()
-                          .toLowerCase();
-                      return name.contains(_searchQuery.toLowerCase()) ||
-                          email.contains(_searchQuery.toLowerCase());
-                    })
-                    .toList();
-
-                return ListView.builder(
-                  padding: const EdgeInsets.all(AppDimensions.paddingLarge),
-                  itemCount: students.length,
-                  itemBuilder: (context, index) {
-                    final data = students[index];
-                    return _buildStudentCard(data);
-                  },
+                      ),
+                    ],
+                  ),
                 );
-              },
-            ),
+              }
+
+              final students = snapshot.data!.docs
+                  .map((doc) => doc.data() as Map<String, dynamic>)
+                  .where((data) {
+                    if (_searchQuery.isEmpty) return true;
+                    final name = (data['displayName'] ?? '')
+                        .toString()
+                        .toLowerCase();
+                    final email = (data['email'] ?? '')
+                        .toString()
+                        .toLowerCase();
+                    return name.contains(_searchQuery.toLowerCase()) ||
+                        email.contains(_searchQuery.toLowerCase());
+                  })
+                  .toList();
+
+              return ListView.builder(
+                padding: const EdgeInsets.all(AppDimensions.paddingLarge),
+                itemCount: students.length,
+                itemBuilder: (context, index) {
+                  final data = students[index];
+                  return _buildStudentCard(data);
+                },
+              );
+            },
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -167,6 +159,8 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                 _buildDetailRow('Email', data['email'] ?? 'Not specified'),
                 _buildDetailRow('Role', data['role'] ?? 'student'),
                 _buildDetailRow('Member Since', _formatDate(data['createdAt'])),
+                _buildExpertiseRow(data['expertise'] as String?),
+                _buildSkillsRow(data['skills'] as List<dynamic>?),
                 const SizedBox(height: 16),
                 SizedBox(
                   width: double.infinity,
@@ -205,6 +199,88 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
             ),
           ),
           Expanded(child: Text(value)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildExpertiseRow(String? expertise) {
+    if (expertise == null || expertise.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final category = ExpertiseCategory.fromString(expertise);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 100,
+            child: Text(
+              'Expertise',
+              style: TextStyle(
+                fontWeight: FontWeight.w500,
+                color: Colors.grey[600],
+              ),
+            ),
+          ),
+          Expanded(
+            child: Row(
+              children: [
+                if (category != null) ...[
+                  Icon(category.icon, size: 16, color: AppColors.primary),
+                  const SizedBox(width: 6),
+                ],
+                Text(category?.displayName ?? expertise),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSkillsRow(List<dynamic>? skills) {
+    if (skills == null || skills.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 100,
+            child: Text(
+              'Skills',
+              style: TextStyle(
+                fontWeight: FontWeight.w500,
+                color: Colors.grey[600],
+              ),
+            ),
+          ),
+          Expanded(
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 4,
+              children: skills.map((s) {
+                return Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withAlpha(20),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    s.toString(),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
         ],
       ),
     );

@@ -71,7 +71,7 @@ class AppStatus {
 }
 
 class AppStrings {
-  static const String appName = 'InternTrack';
+  static const String appName = 'Intern Track';
   static const String tagline = 'Track Your Internship Journey';
 
   static const String login = 'Login';

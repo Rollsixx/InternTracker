@@ -2,7 +2,7 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:uuid/uuid.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import '../models/board_internship.dart';
+import '../services/internship_analyzer_service.dart';
 
 class InternshipApiService {
   static const String _apiKey =
@@ -12,6 +12,7 @@ class InternshipApiService {
 
   final Uuid _uuid = const Uuid();
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final InternshipAnalyzerService _analyzer = InternshipAnalyzerService();
 
   Future<List<Map<String, dynamic>>> fetchInternships({int page = 1}) async {
     try {
@@ -136,12 +137,19 @@ class InternshipApiService {
     final id = _uuid.v4();
     final now = DateTime.now();
 
+    final category = _analyzer.analyze(
+      title: internshipData['role'] ?? '',
+      description: internshipData['description'],
+      requirements: internshipData['requirements'],
+    );
+
     try {
       await _firestore.collection('board_internships').doc(id).set({
         'id': id,
         ...internshipData,
         'status': 'active',
         'addedBy': addedBy,
+        'expertiseCategory': category.jsonValue,
         'createdAt': Timestamp.fromDate(now),
         'updatedAt': null,
       });

@@ -35,27 +35,13 @@ class AppRouter {
       refreshListenable: authProvider,
       redirect: (context, state) {
         final isAuthenticated = authProvider.isAuthenticated;
-        final isAdmin = authProvider.isAdmin;
         final isOnAuthPage =
             state.matchedLocation == '/login' ||
             state.matchedLocation == '/register' ||
             state.matchedLocation == '/';
-        final location = state.matchedLocation;
 
         if (!isAuthenticated && !isOnAuthPage) {
           return '/login';
-        }
-
-        if (isAuthenticated && isOnAuthPage) {
-          return isAdmin ? '/admin' : '/dashboard';
-        }
-
-        if (isAdmin && !location.startsWith('/admin')) {
-          return '/admin';
-        }
-
-        if (!isAdmin && location.startsWith('/admin')) {
-          return '/dashboard';
         }
 
         return null;
@@ -238,22 +224,7 @@ class _MainShellState extends State<MainShell> {
     final location = GoRouterState.of(context).matchedLocation;
 
     if (isAdmin && location.startsWith('/admin')) {
-      return Scaffold(
-        body: widget.child,
-        drawer: _buildAdminDrawer(context),
-        appBar: AppBar(
-          title: Text(_getAdminTitle(location)),
-          backgroundColor: const Color(0xFF1F3864),
-          foregroundColor: Colors.white,
-          elevation: 0,
-          leading: Builder(
-            builder: (context) => IconButton(
-              icon: const Icon(Icons.menu),
-              onPressed: () => Scaffold.of(context).openDrawer(),
-            ),
-          ),
-        ),
-      );
+      return widget.child;
     }
 
     return PopScope(

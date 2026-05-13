@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../models/expertise_category.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/auth_service.dart';
 import '../../utils/constants.dart';
@@ -23,6 +24,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
   bool _isAdmin = false;
+  ExpertiseCategory? _selectedExpertise;
+  final List<String> _skills = [];
+  final _skillController = TextEditingController();
 
   @override
   void dispose() {
@@ -31,6 +35,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     _adminCodeController.dispose();
+    _skillController.dispose();
     super.dispose();
   }
 
@@ -56,8 +61,26 @@ class _RegisterScreenState extends State<RegisterScreen> {
     return null;
   }
 
+  void _addSkill() {
+    final skill = _skillController.text.trim();
+    if (skill.isNotEmpty && !_skills.contains(skill)) {
+      setState(() => _skills.add(skill));
+      _skillController.clear();
+    }
+  }
+
   Future<void> _register() async {
     if (!_formKey.currentState!.validate()) return;
+
+    if (!_isAdmin && _selectedExpertise == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please select your field of expertise'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      return;
+    }
 
     final authProvider = context.read<AuthProvider>();
     final role = _isAdmin ? UserRole.admin : UserRole.student;
@@ -67,6 +90,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
       _passwordController.text,
       _nameController.text.trim(),
       role: role,
+      expertise: _isAdmin ? null : _selectedExpertise!.jsonValue,
+      skills: _isAdmin ? [] : _skills,
     );
 
     if (success && mounted) {
@@ -77,11 +102,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           backgroundColor: AppColors.success,
         ),
       );
-      if (_isAdmin) {
-        context.go('/admin');
-      } else {
-        context.go('/dashboard');
-      }
+      context.go(_isAdmin ? '/admin' : '/dashboard');
     } else if (mounted && authProvider.error != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -106,7 +127,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: 40),
-                Icon(Icons.work_outline, size: 64, color: AppColors.primary),
+                ClipOval(
+                  child: Image.asset(
+                    'assets/Logo-removebg-preview - Copy.png',
+                    width: 96,
+                    height: 96,
+                    fit: BoxFit.cover,
+                  ),
+                ),
                 const SizedBox(height: 16),
                 Text(
                   'Create Account',
@@ -207,21 +235,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _adminCodeController,
-                  validator: _validateAdminCode,
-                  decoration: InputDecoration(
-                    labelText: AppStrings.adminCode,
-                    prefixIcon: const Icon(Icons.admin_panel_settings_outlined),
-                    hintText: 'Enter code to register as admin',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(
-                        AppDimensions.radiusMedium,
-                      ),
-                    ),
-                  ),
-                ),
                 if (_isAdmin) ...[
                   const SizedBox(height: 8),
                   Container(
@@ -251,6 +264,91 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ],
                     ),
                   ),
+                ] else ...[
+                  const SizedBox(height: 24),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'Field of Expertise',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<ExpertiseCategory>(
+                    value: _selectedExpertise,
+                    decoration: InputDecoration(
+                      labelText: 'Select your expertise',
+                      prefixIcon: const Icon(Icons.psychology_outlined),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(
+                          AppDimensions.radiusMedium,
+                        ),
+                      ),
+                    ),
+                    items: ExpertiseCategory.all.map((cat) {
+                      return DropdownMenuItem(
+                        value: cat,
+                        child: Row(
+                          children: [
+                            Icon(cat.icon, size: 20, color: AppColors.primary),
+                            const SizedBox(width: 12),
+                            Text(cat.displayName),
+                          ],
+                        ),
+                      );
+                    }).toList(),
+                    onChanged: (value) {
+                      setState(() => _selectedExpertise = value);
+                    },
+                    validator: (value) {
+                      if (!_isAdmin && value == null) {
+                        return 'Please select your expertise';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _skillController,
+                    decoration: InputDecoration(
+                      labelText: 'Add a skill',
+                      hintText: 'e.g. Flutter, Python, AWS',
+                      prefixIcon: const Icon(Icons.lightbulb_outlined),
+                      suffixIcon: IconButton(
+                        icon: const Icon(Icons.add_circle_outline),
+                        onPressed: _addSkill,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(
+                          AppDimensions.radiusMedium,
+                        ),
+                      ),
+                    ),
+                    onFieldSubmitted: (_) => _addSkill(),
+                  ),
+                  if (_skills.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: _skills.map((skill) {
+                        return Chip(
+                          label: Text(skill),
+                          deleteIcon: const Icon(Icons.close, size: 18),
+                          onDeleted: () {
+                            setState(() => _skills.remove(skill));
+                          },
+                          backgroundColor:
+                              AppColors.primary.withAlpha(20),
+                          labelStyle: const TextStyle(fontSize: 13),
+                        );
+                      }).toList(),
+                    ),
+                  ],
                 ],
                 const SizedBox(height: 24),
                 Consumer<AuthProvider>(

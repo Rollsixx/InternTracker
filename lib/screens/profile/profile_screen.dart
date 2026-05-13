@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../models/expertise_category.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/internship_provider.dart';
-import '../../providers/theme_provider.dart';
 import '../../utils/constants.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -40,6 +40,10 @@ class ProfileScreen extends StatelessWidget {
           final phone = userData?['phone'] as String?;
           final resumeUrl = userData?['resumeUrl'] as String?;
           final avatarUrl = userData?['avatarUrl'] as String?;
+          final expertise = userData?['expertise'] as String?;
+          final skills = (userData?['skills'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ?? [];
 
           return SingleChildScrollView(
             padding: const EdgeInsets.all(AppDimensions.paddingLarge),
@@ -122,6 +126,41 @@ class ProfileScreen extends StatelessWidget {
                 _buildProfileCard(
                   context,
                   theme,
+                  title: 'Expertise',
+                  icon: Icons.psychology_outlined,
+                  children: [
+                    _buildInfoTile(
+                      Icons.category_outlined,
+                      'Field of Expertise',
+                      expertise != null
+                          ? ExpertiseCategory.fromString(expertise)
+                              ?.displayName ?? expertise
+                          : 'Not set',
+                      theme,
+                    ),
+                    if (skills.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 32),
+                        child: Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          children: skills.map((s) => Chip(
+                            label: Text(s, style: const TextStyle(fontSize: 12)),
+                            backgroundColor: AppColors.primary.withAlpha(20),
+                            labelStyle: const TextStyle(fontSize: 12),
+                            side: BorderSide.none,
+                            visualDensity: VisualDensity.compact,
+                          )).toList(),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 16),
+                _buildProfileCard(
+                  context,
+                  theme,
                   title: 'Resume',
                   icon: Icons.description_outlined,
                   children: [
@@ -138,8 +177,6 @@ class ProfileScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 16),
-                _buildSettingsCard(context, theme),
-                const SizedBox(height: 24),
                 _buildLogoutButton(context),
               ],
             ),
@@ -286,81 +323,6 @@ class ProfileScreen extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildSettingsCard(BuildContext context, ThemeData theme) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(AppDimensions.paddingLarge),
-      decoration: BoxDecoration(
-        color: theme.cardTheme.color,
-        borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-        border: Border.all(
-          color: theme.brightness == Brightness.dark
-              ? Colors.grey[800]!
-              : Colors.grey[300]!,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.settings_outlined, size: 20, color: AppColors.primary),
-              const SizedBox(width: 8),
-              Text(
-                'Settings',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: theme.textTheme.bodyLarge?.color,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          _buildDarkModeToggle(context),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDarkModeToggle(BuildContext context) {
-    return Consumer<ThemeProvider>(
-      builder: (context, themeProvider, child) {
-        return InkWell(
-          onTap: () => themeProvider.toggleTheme(),
-          borderRadius: BorderRadius.circular(8),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Row(
-              children: [
-                Icon(
-                  themeProvider.isDarkMode ? Icons.dark_mode : Icons.light_mode,
-                  size: 20,
-                  color: Colors.grey[500],
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    'Dark Mode',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Theme.of(context).textTheme.bodyLarge?.color,
-                    ),
-                  ),
-                ),
-                Switch(
-                  value: themeProvider.isDarkMode,
-                  onChanged: (_) => themeProvider.toggleTheme(),
-                  activeColor: AppColors.primary,
-                ),
-              ],
-            ),
-          ),
-        );
-      },
     );
   }
 

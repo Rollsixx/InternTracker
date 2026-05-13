@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../models/board_internship.dart';
+import '../../models/expertise_category.dart';
 import '../../services/board_internship_service.dart';
+import '../../services/internship_analyzer_service.dart';
 import '../../services/internship_api_service.dart';
 import '../../utils/constants.dart';
 import 'dart:convert';
@@ -21,106 +23,114 @@ class _AdminBoardScreenState extends State<AdminBoardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: const Text('Internship Board'),
-        backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
-        foregroundColor: Theme.of(context).appBarTheme.foregroundColor,
-        elevation: 0,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.api),
-            onPressed: () => _showApiFetchDialog(),
-            tooltip: 'Fetch from API',
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(AppDimensions.paddingLarge),
-            color: Theme.of(context).appBarTheme.backgroundColor,
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: 'Search internships...',
-                prefixIcon: const Icon(Icons.search, color: Colors.white70),
-                hintStyle: const TextStyle(color: Colors.white70),
-                filled: true,
-                fillColor: Colors.white,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(
-                    AppDimensions.radiusMedium,
-                  ),
-                  borderSide: BorderSide.none,
-                ),
+    return Stack(
+      children: [
+        Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.fromLTRB(
+                AppDimensions.paddingLarge,
+                AppDimensions.paddingLarge,
+                AppDimensions.paddingSmall,
+                AppDimensions.paddingLarge,
               ),
-              onChanged: (value) => setState(() => _searchQuery = value),
-            ),
-          ),
-          Expanded(
-            child: StreamBuilder<List<BoardInternship>>(
-              stream: _service.getAllInternships(),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-
-                if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                  return Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.work_off_outlined,
-                          size: 64,
-                          color: Colors.grey[400],
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          'No internships on board',
-                          style: TextStyle(
-                            fontSize: 18,
-                            color: Colors.grey[600],
+              color: const Color(0xFF1F3864),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      decoration: InputDecoration(
+                        hintText: 'Search internships...',
+                        prefixIcon: const Icon(Icons.search, color: Colors.white70),
+                        hintStyle: const TextStyle(color: Colors.white70),
+                        filled: true,
+                        fillColor: Colors.white,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(
+                            AppDimensions.radiusMedium,
                           ),
+                          borderSide: BorderSide.none,
                         ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Tap + to add an internship',
-                          style: TextStyle(color: Colors.grey[500]),
-                        ),
-                      ],
+                      ),
+                      onChanged: (value) => setState(() => _searchQuery = value),
                     ),
-                  );
-                }
-
-                var internships = snapshot.data!;
-                if (_searchQuery.isNotEmpty) {
-                  internships = internships.where((i) {
-                    final role = i.role.toLowerCase();
-                    final company = i.company.toLowerCase();
-                    final query = _searchQuery.toLowerCase();
-                    return role.contains(query) || company.contains(query);
-                  }).toList();
-                }
-
-                return ListView.builder(
-                  padding: const EdgeInsets.all(AppDimensions.paddingLarge),
-                  itemCount: internships.length,
-                  itemBuilder: (context, index) {
-                    return _buildInternshipCard(internships[index]);
-                  },
-                );
-              },
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.api, color: Colors.white),
+                    onPressed: () => _showApiFetchDialog(),
+                    tooltip: 'Fetch from API',
+                  ),
+                ],
+              ),
             ),
+            Expanded(
+              child: StreamBuilder<List<BoardInternship>>(
+                stream: _service.getAllInternships(),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+
+                  if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                    return Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.work_off_outlined,
+                            size: 64,
+                            color: Colors.grey[400],
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            'No internships on board',
+                            style: TextStyle(
+                              fontSize: 18,
+                              color: Colors.grey[600],
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Tap + to add an internship',
+                            style: TextStyle(color: Colors.grey[500]),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+
+                  var internships = snapshot.data!;
+                  if (_searchQuery.isNotEmpty) {
+                    internships = internships.where((i) {
+                      final role = i.role.toLowerCase();
+                      final company = i.company.toLowerCase();
+                      final query = _searchQuery.toLowerCase();
+                      return role.contains(query) || company.contains(query);
+                    }).toList();
+                  }
+
+                  return ListView.builder(
+                    padding: const EdgeInsets.all(AppDimensions.paddingLarge),
+                    itemCount: internships.length,
+                    itemBuilder: (context, index) {
+                      return _buildInternshipCard(internships[index]);
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+        Positioned(
+          right: 16,
+          bottom: 16,
+          child: FloatingActionButton(
+            onPressed: () => _showAddDialog(),
+            backgroundColor: AppColors.primary,
+            child: const Icon(Icons.add, color: Colors.white),
           ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _showAddDialog(),
-        backgroundColor: AppColors.primary,
-        child: const Icon(Icons.add, color: Colors.white),
-      ),
+        ),
+      ],
     );
   }
 
@@ -244,6 +254,7 @@ class _AdminBoardScreenState extends State<AdminBoardScreen> {
 
   void _showFormDialog(BoardInternship? internship) {
     final isEditing = internship != null;
+    final analyzer = InternshipAnalyzerService();
     final roleController = TextEditingController(text: internship?.role);
     final companyController = TextEditingController(text: internship?.company);
     final locationController = TextEditingController(
@@ -254,123 +265,185 @@ class _AdminBoardScreenState extends State<AdminBoardScreen> {
     final reqController = TextEditingController(text: internship?.requirements);
     final urlController = TextEditingController(text: internship?.url);
 
+    ExpertiseCategory? selectedCategory = internship?.parsedExpertise;
+    if (!isEditing) {
+      final text = '${roleController.text} ${descController.text} ${reqController.text}';
+      if (text.trim().isNotEmpty) {
+        selectedCategory = analyzer.analyze(
+          title: roleController.text,
+          description: descController.text,
+          requirements: reqController.text,
+        );
+      }
+    }
+
+    StateSetter? dialogSetState;
+
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(isEditing ? 'Edit Internship' : 'Add Internship'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: roleController,
-                decoration: const InputDecoration(labelText: 'Role *'),
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) {
+          dialogSetState = setState;
+
+          void reanalyze() {
+            final category = analyzer.analyze(
+              title: roleController.text,
+              description: descController.text,
+              requirements: reqController.text,
+            );
+            setState(() => selectedCategory = category);
+          }
+
+          return AlertDialog(
+            title: Text(isEditing ? 'Edit Internship' : 'Add Internship'),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(
+                    controller: roleController,
+                    decoration: const InputDecoration(labelText: 'Role *'),
+                    onChanged: (_) => reanalyze(),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: companyController,
+                    decoration: const InputDecoration(labelText: 'Company *'),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: locationController,
+                    decoration: const InputDecoration(labelText: 'Location'),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: salaryController,
+                    decoration: const InputDecoration(labelText: 'Salary'),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: descController,
+                    decoration: const InputDecoration(labelText: 'Description'),
+                    maxLines: 3,
+                    onChanged: (_) => reanalyze(),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: reqController,
+                    decoration: const InputDecoration(labelText: 'Requirements'),
+                    maxLines: 2,
+                    onChanged: (_) => reanalyze(),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: urlController,
+                    decoration: const InputDecoration(labelText: 'Application URL'),
+                  ),
+                  const SizedBox(height: 16),
+                  DropdownButtonFormField<ExpertiseCategory>(
+                    value: selectedCategory,
+                    decoration: InputDecoration(
+                      labelText: 'Expertise Category',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(
+                          AppDimensions.radiusMedium,
+                        ),
+                      ),
+                    ),
+                    items: ExpertiseCategory.all.map((cat) {
+                      return DropdownMenuItem(
+                        value: cat,
+                        child: Row(
+                          children: [
+                            Icon(cat.icon, size: 18, color: AppColors.primary),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(cat.displayName, overflow: TextOverflow.ellipsis),
+                            ),
+                          ],
+                        ),
+                      );
+                    }).toList(),
+                    onChanged: (value) {
+                      setState(() => selectedCategory = value);
+                    },
+                  ),
+                ],
               ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: companyController,
-                decoration: const InputDecoration(labelText: 'Company *'),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Cancel'),
               ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: locationController,
-                decoration: const InputDecoration(labelText: 'Location'),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: salaryController,
-                decoration: const InputDecoration(labelText: 'Salary'),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: descController,
-                decoration: const InputDecoration(labelText: 'Description'),
-                maxLines: 3,
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: reqController,
-                decoration: const InputDecoration(labelText: 'Requirements'),
-                maxLines: 2,
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: urlController,
-                decoration: const InputDecoration(labelText: 'Application URL'),
+              ElevatedButton(
+                onPressed: () async {
+                  if (roleController.text.isEmpty ||
+                      companyController.text.isEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Role and Company are required'),
+                      ),
+                    );
+                    return;
+                  }
+
+                  final adminUid = 'admin';
+
+                  if (isEditing) {
+                    await _service.updateInternship(
+                      internship!.copyWith(
+                        role: roleController.text,
+                        company: companyController.text,
+                        location: locationController.text.isEmpty
+                            ? null
+                            : locationController.text,
+                        salary: salaryController.text.isEmpty
+                            ? null
+                            : salaryController.text,
+                        description: descController.text.isEmpty
+                            ? null
+                            : descController.text,
+                        requirements: reqController.text.isEmpty
+                            ? null
+                            : reqController.text,
+                        url: urlController.text.isEmpty ? null : urlController.text,
+                        expertiseCategory: selectedCategory?.jsonValue,
+                      ),
+                    );
+                  } else {
+                    await _service.addInternship(
+                      role: roleController.text,
+                      company: companyController.text,
+                      addedBy: adminUid,
+                      location: locationController.text.isEmpty
+                          ? null
+                          : locationController.text,
+                      salary: salaryController.text.isEmpty
+                          ? null
+                          : salaryController.text,
+                      description: descController.text.isEmpty
+                          ? null
+                          : descController.text,
+                      requirements: reqController.text.isEmpty
+                          ? null
+                          : reqController.text,
+                      url: urlController.text.isEmpty ? null : urlController.text,
+                      expertiseCategory: selectedCategory?.jsonValue,
+                    );
+                  }
+
+                  if (context.mounted) Navigator.pop(context);
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                ),
+                child: Text(isEditing ? 'Update' : 'Add'),
               ),
             ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              if (roleController.text.isEmpty ||
-                  companyController.text.isEmpty) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Role and Company are required'),
-                  ),
-                );
-                return;
-              }
-
-              final auth = FirebaseFirestore.instance;
-              final adminUid = 'admin'; // In real app, get from auth provider
-
-              if (isEditing) {
-                await _service.updateInternship(
-                  internship!.copyWith(
-                    role: roleController.text,
-                    company: companyController.text,
-                    location: locationController.text.isEmpty
-                        ? null
-                        : locationController.text,
-                    salary: salaryController.text.isEmpty
-                        ? null
-                        : salaryController.text,
-                    description: descController.text.isEmpty
-                        ? null
-                        : descController.text,
-                    requirements: reqController.text.isEmpty
-                        ? null
-                        : reqController.text,
-                    url: urlController.text.isEmpty ? null : urlController.text,
-                  ),
-                );
-              } else {
-                await _service.addInternship(
-                  role: roleController.text,
-                  company: companyController.text,
-                  addedBy: adminUid,
-                  location: locationController.text.isEmpty
-                      ? null
-                      : locationController.text,
-                  salary: salaryController.text.isEmpty
-                      ? null
-                      : salaryController.text,
-                  description: descController.text.isEmpty
-                      ? null
-                      : descController.text,
-                  requirements: reqController.text.isEmpty
-                      ? null
-                      : reqController.text,
-                  url: urlController.text.isEmpty ? null : urlController.text,
-                );
-              }
-
-              if (context.mounted) Navigator.pop(context);
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
-            ),
-            child: Text(isEditing ? 'Update' : 'Add'),
-          ),
-        ],
+          );
+        },
       ),
     );
   }

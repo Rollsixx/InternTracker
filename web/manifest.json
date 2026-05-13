@@ -1,6 +1,6 @@
 {
-    "name": "intern_track",
-    "short_name": "intern_track",
+    "name": "Intern Track",
+    "short_name": "Intern Track",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

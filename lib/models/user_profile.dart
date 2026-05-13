@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'expertise_category.dart';
 
 class UserProfile {
   final String uid;
@@ -10,6 +11,8 @@ class UserProfile {
   final String? resumeUrl;
   final String? phone;
   final String? avatarUrl;
+  final String? expertise;
+  final List<String> skills;
   final DateTime createdAt;
   final DateTime? updatedAt;
 
@@ -23,9 +26,14 @@ class UserProfile {
     this.resumeUrl,
     this.phone,
     this.avatarUrl,
+    this.expertise,
+    this.skills = const [],
     required this.createdAt,
     this.updatedAt,
   });
+
+  ExpertiseCategory? get expertiseCategory =>
+      ExpertiseCategory.fromString(expertise);
 
   factory UserProfile.fromMap(Map<String, dynamic> map) {
     return UserProfile(
@@ -38,6 +46,10 @@ class UserProfile {
       resumeUrl: map['resumeUrl'],
       phone: map['phone'],
       avatarUrl: map['avatarUrl'],
+      expertise: map['expertise'],
+      skills: map['skills'] != null
+          ? List<String>.from(map['skills'])
+          : [],
       createdAt: map['createdAt'] is Timestamp
           ? (map['createdAt'] as Timestamp).toDate()
           : (map['createdAt'] != null
@@ -62,6 +74,8 @@ class UserProfile {
       'resumeUrl': resumeUrl,
       'phone': phone,
       'avatarUrl': avatarUrl,
+      'expertise': expertise,
+      'skills': skills,
       'createdAt': Timestamp.fromDate(createdAt),
       'updatedAt': updatedAt != null ? Timestamp.fromDate(updatedAt!) : null,
     };
@@ -77,6 +91,8 @@ class UserProfile {
     String? resumeUrl,
     String? phone,
     String? avatarUrl,
+    String? expertise,
+    List<String>? skills,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -90,6 +106,8 @@ class UserProfile {
       resumeUrl: resumeUrl ?? this.resumeUrl,
       phone: phone ?? this.phone,
       avatarUrl: avatarUrl ?? this.avatarUrl,
+      expertise: expertise ?? this.expertise,
+      skills: skills ?? this.skills,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -99,4 +117,5 @@ class UserProfile {
   bool get isStudent => role == 'student';
   bool get hasProfile =>
       course != null || yearLevel != null || resumeUrl != null || phone != null;
+  bool get hasExpertise => expertise != null && expertise!.isNotEmpty;
 }

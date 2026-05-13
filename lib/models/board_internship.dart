@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'expertise_category.dart';
 
 class BoardInternship {
   final String id;
@@ -11,6 +12,7 @@ class BoardInternship {
   final String? url;
   final String status; // active, closed
   final String addedBy; // admin uid
+  final String? expertiseCategory;
   final DateTime createdAt;
   final DateTime? updatedAt;
 
@@ -25,9 +27,13 @@ class BoardInternship {
     this.url,
     required this.status,
     required this.addedBy,
+    this.expertiseCategory,
     required this.createdAt,
     this.updatedAt,
   });
+
+  ExpertiseCategory? get parsedExpertise =>
+      ExpertiseCategory.fromString(expertiseCategory);
 
   factory BoardInternship.fromMap(Map<String, dynamic> map) {
     return BoardInternship(
@@ -41,6 +47,7 @@ class BoardInternship {
       url: map['url'],
       status: map['status'] ?? 'active',
       addedBy: map['addedBy'] ?? '',
+      expertiseCategory: map['expertiseCategory'],
       createdAt: map['createdAt'] is Timestamp
           ? (map['createdAt'] as Timestamp).toDate()
           : DateTime.now(),
@@ -62,6 +69,7 @@ class BoardInternship {
       'url': url,
       'status': status,
       'addedBy': addedBy,
+      'expertiseCategory': expertiseCategory,
       'createdAt': Timestamp.fromDate(createdAt),
       'updatedAt': updatedAt != null ? Timestamp.fromDate(updatedAt!) : null,
     };
@@ -78,6 +86,7 @@ class BoardInternship {
     String? url,
     String? status,
     String? addedBy,
+    String? expertiseCategory,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -92,6 +101,7 @@ class BoardInternship {
       url: url ?? this.url,
       status: status ?? this.status,
       addedBy: addedBy ?? this.addedBy,
+      expertiseCategory: expertiseCategory ?? this.expertiseCategory,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );

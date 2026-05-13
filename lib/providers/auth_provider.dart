@@ -47,6 +47,8 @@ class AuthProvider extends ChangeNotifier {
     String password,
     String displayName, {
     UserRole role = UserRole.student,
+    String? expertise,
+    List<String> skills = const [],
   }) async {
     _isLoading = true;
     _error = null;
@@ -58,6 +60,8 @@ class AuthProvider extends ChangeNotifier {
         password,
         displayName,
         role: role,
+        expertise: expertise,
+        skills: skills,
       );
       _user = user;
       _role = role;

@@ -30,6 +30,8 @@ class AuthService {
     String password,
     String displayName, {
     UserRole role = UserRole.student,
+    String? expertise,
+    List<String> skills = const [],
   }) async {
     try {
       final credential = await _auth.createUserWithEmailAndPassword(
@@ -40,13 +42,22 @@ class AuthService {
       if (credential.user != null) {
         await credential.user!.updateDisplayName(displayName);
 
-        await _firestore.collection('users').doc(credential.user!.uid).set({
+        final userData = <String, dynamic>{
           'uid': credential.user!.uid,
           'email': email,
           'displayName': displayName,
           'role': role == UserRole.admin ? 'admin' : 'student',
           'createdAt': Timestamp.now(),
-        });
+        };
+
+        if (role == UserRole.student) {
+          userData['expertise'] = expertise ?? '';
+          userData['skills'] = skills;
+        }
+
+        await _firestore.collection('users').doc(credential.user!.uid).set(
+          userData,
+        );
       }
 
       return credential.user;

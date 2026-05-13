@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../models/expertise_category.dart';
 import '../../utils/constants.dart';
 
 class AdminInternshipsScreen extends StatefulWidget {
@@ -15,109 +16,100 @@ class _AdminInternshipsScreenState extends State<AdminInternshipsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('Manage Internships'),
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-        elevation: 0,
-      ),
-      body: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(AppDimensions.paddingLarge),
-            color: AppColors.primary,
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: 'Search internships...',
-                prefixIcon: const Icon(Icons.search),
-                filled: true,
-                fillColor: Colors.white,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(
-                    AppDimensions.radiusMedium,
-                  ),
-                  borderSide: BorderSide.none,
+    return Column(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(AppDimensions.paddingLarge),
+          color: AppColors.primary,
+          child: TextField(
+            decoration: InputDecoration(
+              hintText: 'Search internships...',
+              prefixIcon: const Icon(Icons.search),
+              filled: true,
+              fillColor: Colors.white,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(
+                  AppDimensions.radiusMedium,
                 ),
+                borderSide: BorderSide.none,
               ),
-              onChanged: (value) => setState(() => _searchQuery = value),
             ),
+            onChanged: (value) => setState(() => _searchQuery = value),
           ),
-          SizedBox(
-            height: 50,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              children: [
-                _buildFilterChip('All', null),
-                _buildFilterChip('Wishlist', 'wishlist'),
-                _buildFilterChip('Applied', 'applied'),
-                _buildFilterChip('Interview', 'interview'),
-                _buildFilterChip('Offer', 'offer'),
-                _buildFilterChip('Rejected', 'rejected'),
-              ],
-            ),
+        ),
+        SizedBox(
+          height: 50,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            children: [
+              _buildFilterChip('All', null),
+              _buildFilterChip('Wishlist', 'wishlist'),
+              _buildFilterChip('Applied', 'applied'),
+              _buildFilterChip('Interview', 'interview'),
+              _buildFilterChip('Offer', 'offer'),
+              _buildFilterChip('Rejected', 'rejected'),
+            ],
           ),
-          Expanded(
-            child: FutureBuilder<QuerySnapshot>(
-              future: _getInternships(),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
-                }
+        ),
+        Expanded(
+          child: FutureBuilder<QuerySnapshot>(
+            future: _getInternships(),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              }
 
-                if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-                  return Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.work_off_outlined,
-                          size: 64,
-                          color: Colors.grey[400],
+              if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                return Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.work_off_outlined,
+                        size: 64,
+                        color: Colors.grey[400],
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'No internships found',
+                        style: TextStyle(
+                          fontSize: 18,
+                          color: Colors.grey[600],
                         ),
-                        const SizedBox(height: 16),
-                        Text(
-                          'No internships found',
-                          style: TextStyle(
-                            fontSize: 18,
-                            color: Colors.grey[600],
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                }
-
-                var internships = snapshot.data!.docs
-                    .map((doc) => doc.data() as Map<String, dynamic>)
-                    .where((data) {
-                      if (_searchQuery.isEmpty) return true;
-                      final role = (data['role'] ?? '')
-                          .toString()
-                          .toLowerCase();
-                      final company = (data['company'] ?? '')
-                          .toString()
-                          .toLowerCase();
-                      return role.contains(_searchQuery.toLowerCase()) ||
-                          company.contains(_searchQuery.toLowerCase());
-                    })
-                    .toList();
-
-                return ListView.builder(
-                  padding: const EdgeInsets.all(AppDimensions.paddingLarge),
-                  itemCount: internships.length,
-                  itemBuilder: (context, index) {
-                    final data = internships[index];
-                    return _buildInternshipCard(data);
-                  },
+                      ),
+                    ],
+                  ),
                 );
-              },
-            ),
+              }
+
+              var internships = snapshot.data!.docs
+                  .map((doc) => doc.data() as Map<String, dynamic>)
+                  .where((data) {
+                    if (_searchQuery.isEmpty) return true;
+                    final role = (data['role'] ?? '')
+                        .toString()
+                        .toLowerCase();
+                    final company = (data['company'] ?? '')
+                        .toString()
+                        .toLowerCase();
+                    return role.contains(_searchQuery.toLowerCase()) ||
+                        company.contains(_searchQuery.toLowerCase());
+                  })
+                  .toList();
+
+              return ListView.builder(
+                padding: const EdgeInsets.all(AppDimensions.paddingLarge),
+                itemCount: internships.length,
+                itemBuilder: (context, index) {
+                  final data = internships[index];
+                  return _buildInternshipCard(data);
+                },
+              );
+            },
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -280,6 +272,9 @@ class _AdminInternshipsScreenState extends State<AdminInternshipsScreen> {
           }
 
           final data = snapshot.data!.data() as Map<String, dynamic>? ?? {};
+          final expertise = data['expertise'] as String?;
+          final skills = data['skills'] as List<dynamic>?;
+          final category = ExpertiseCategory.fromString(expertise);
           return AlertDialog(
             title: const Text('Student Information'),
             content: Column(
@@ -290,6 +285,47 @@ class _AdminInternshipsScreenState extends State<AdminInternshipsScreen> {
                 _buildDetailRow('Email', data['email'] ?? 'Unknown'),
                 _buildDetailRow('Role', data['role'] ?? 'student'),
                 _buildDetailRow('Member Since', _formatDate(data['createdAt'])),
+                if (category != null) ...[
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Icon(category.icon, size: 16, color: AppColors.primary),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Expertise: ${category.displayName}',
+                        style: const TextStyle(fontWeight: FontWeight.w500),
+                      ),
+                    ],
+                  ),
+                ],
+                if (skills != null && skills.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    'Skills:',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w500,
+                      color: Colors.grey[600],
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: skills.map((s) {
+                      return Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary.withAlpha(20),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          s.toString(),
+                          style: TextStyle(fontSize: 12, color: AppColors.primary),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ],
               ],
             ),
             actions: [

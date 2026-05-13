@@ -329,7 +329,10 @@ class _AdminLayoutState extends State<AdminLayout> {
             ),
           ),
           const Spacer(),
-          IconButton(icon: const Icon(Icons.refresh), onPressed: () {}),
+          IconButton(
+            icon: const Icon(Icons.notifications_outlined),
+            onPressed: () => context.go('/notifications'),
+          ),
           const SizedBox(width: 8),
           CircleAvatar(
             radius: 18,
@@ -359,7 +362,10 @@ class _AdminLayoutState extends State<AdminLayout> {
         foregroundColor: Colors.white,
         elevation: 0,
         actions: [
-          IconButton(icon: const Icon(Icons.refresh), onPressed: () {}),
+          IconButton(
+            icon: const Icon(Icons.notifications_outlined),
+            onPressed: () => context.go('/notifications'),
+          ),
         ],
       ),
       drawer: Drawer(child: _buildMobileDrawer(authProvider)),
