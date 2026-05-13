@@ -8,8 +8,9 @@ import '../../models/board_internship.dart';
 import '../../models/expertise_category.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/board_internship_service.dart';
-import '../../providers/internship_provider.dart';
 import '../../utils/constants.dart';
+import '../../widgets/empty_state.dart';
+import '../../widgets/shimmer_loading.dart';
 
 class InternshipBoardScreen extends StatefulWidget {
   const InternshipBoardScreen({super.key});
@@ -20,6 +21,8 @@ class InternshipBoardScreen extends StatefulWidget {
 
 class _InternshipBoardScreenState extends State<InternshipBoardScreen> {
   final BoardInternshipService _service = BoardInternshipService();
+  final _refreshKey = GlobalKey<RefreshIndicatorState>();
+  int _refreshCounter = 0;
   String _searchQuery = '';
   bool _showRecommendedOnly = false;
 
@@ -106,37 +109,18 @@ class _InternshipBoardScreenState extends State<InternshipBoardScreen> {
           ),
           Expanded(
             child: StreamBuilder<List<BoardInternship>>(
+              key: ValueKey('board_$_refreshCounter'),
               stream: _service.getActiveInternships(),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const SkeletonList();
                 }
 
                 if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                  return Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.work_off_outlined,
-                          size: 64,
-                          color: Colors.grey[400],
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          'No internships available',
-                          style: TextStyle(
-                            fontSize: 18,
-                            color: Colors.grey[600],
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Check back later for new opportunities',
-                          style: TextStyle(color: Colors.grey[500]),
-                        ),
-                      ],
-                    ),
+                  return EmptyState(
+                    icon: Icons.work_off_outlined,
+                    title: 'No internships available',
+                    subtitle: 'Check back later for new opportunities',
                   );
                 }
 
@@ -165,12 +149,24 @@ class _InternshipBoardScreenState extends State<InternshipBoardScreen> {
                   }
                 }
 
+                if (internships.isEmpty) {
+                  return EmptyState(
+                    icon: Icons.search_off,
+                    title: 'No matching internships',
+                    subtitle: _showRecommendedOnly
+                        ? 'No internships match your expertise right now'
+                        : 'Try a different search term',
+                  );
+                }
+
                 return RefreshIndicator(
+                  key: _refreshKey,
                   onRefresh: () async {
-                    setState(() {});
+                    setState(() => _refreshCounter++);
                   },
                   child: ListView.builder(
                     padding: const EdgeInsets.all(AppDimensions.paddingLarge),
+                    physics: const AlwaysScrollableScrollPhysics(),
                     itemCount: internships.length,
                     itemBuilder: (context, index) {
                       return _buildInternshipCard(internships[index]);

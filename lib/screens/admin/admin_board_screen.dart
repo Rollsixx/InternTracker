@@ -1,12 +1,13 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../models/board_internship.dart';
 import '../../models/expertise_category.dart';
 import '../../services/board_internship_service.dart';
 import '../../services/internship_analyzer_service.dart';
 import '../../services/internship_api_service.dart';
 import '../../utils/constants.dart';
-import 'dart:convert';
+import '../../widgets/empty_state.dart';
+import '../../widgets/shimmer_loading.dart';
 
 class AdminBoardScreen extends StatefulWidget {
   const AdminBoardScreen({super.key});
@@ -18,7 +19,10 @@ class AdminBoardScreen extends StatefulWidget {
 class _AdminBoardScreenState extends State<AdminBoardScreen> {
   final BoardInternshipService _service = BoardInternshipService();
   final InternshipApiService _apiService = InternshipApiService();
+  final _refreshKey = GlobalKey<RefreshIndicatorState>();
+  int _refreshCounter = 0;
   String _searchQuery = '';
+  String? _statusFilter;
   bool _isLoading = false;
 
   @override
@@ -63,43 +67,47 @@ class _AdminBoardScreenState extends State<AdminBoardScreen> {
                 ],
               ),
             ),
+            Container(
+              height: 44,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  _buildStatusFilterChip('All', null),
+                  const SizedBox(width: 8),
+                  _buildStatusFilterChip('Pending', 'pending'),
+                  const SizedBox(width: 8),
+                  _buildStatusFilterChip('Active', 'active'),
+                  const SizedBox(width: 8),
+                  _buildStatusFilterChip('Closed', 'closed'),
+                ],
+              ),
+            ),
             Expanded(
               child: StreamBuilder<List<BoardInternship>>(
+                key: ValueKey('admin_board_$_refreshCounter'),
                 stream: _service.getAllInternships(),
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const SkeletonList();
                   }
 
                   if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                    return Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.work_off_outlined,
-                            size: 64,
-                            color: Colors.grey[400],
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            'No internships on board',
-                            style: TextStyle(
-                              fontSize: 18,
-                              color: Colors.grey[600],
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Tap + to add an internship',
-                            style: TextStyle(color: Colors.grey[500]),
-                          ),
-                        ],
-                      ),
+                    return EmptyState(
+                      icon: Icons.work_off_outlined,
+                      title: 'No internships on board',
+                      subtitle: 'Tap + to add an internship',
+                      actionLabel: 'Add Internship',
+                      onAction: _showAddDialog,
                     );
                   }
 
                   var internships = snapshot.data!;
+                  if (_statusFilter != null) {
+                    internships = internships.where((i) {
+                      return i.status == _statusFilter;
+                    }).toList();
+                  }
                   if (_searchQuery.isNotEmpty) {
                     internships = internships.where((i) {
                       final role = i.role.toLowerCase();
@@ -109,12 +117,27 @@ class _AdminBoardScreenState extends State<AdminBoardScreen> {
                     }).toList();
                   }
 
-                  return ListView.builder(
-                    padding: const EdgeInsets.all(AppDimensions.paddingLarge),
-                    itemCount: internships.length,
-                    itemBuilder: (context, index) {
-                      return _buildInternshipCard(internships[index]);
+                  if (internships.isEmpty) {
+                    return EmptyState(
+                      icon: Icons.search_off,
+                      title: 'No matching internships',
+                      subtitle: 'Try a different search term',
+                    );
+                  }
+
+                  return RefreshIndicator(
+                    key: _refreshKey,
+                    onRefresh: () async {
+                      setState(() => _refreshCounter++);
                     },
+                    child: ListView.builder(
+                      padding: const EdgeInsets.all(AppDimensions.paddingLarge),
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      itemCount: internships.length,
+                      itemBuilder: (context, index) {
+                        return _buildInternshipCard(internships[index]);
+                      },
+                    ),
                   );
                 },
               ),
@@ -135,34 +158,64 @@ class _AdminBoardScreenState extends State<AdminBoardScreen> {
   }
 
   Widget _buildInternshipCard(BoardInternship internship) {
+    final isPending = internship.status == 'pending';
     final isActive = internship.status == 'active';
+
+    Color statusColor;
+    String statusLabel;
+    if (isPending) {
+      statusColor = AppColors.deadlineUpcoming;
+      statusLabel = 'Pending';
+    } else if (isActive) {
+      statusColor = AppColors.statusOffer;
+      statusLabel = 'Active';
+    } else {
+      statusColor = Colors.grey;
+      statusLabel = 'Closed';
+    }
 
     return Card(
       margin: const EdgeInsets.only(bottom: AppDimensions.paddingMedium),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-        side: BorderSide(color: Colors.grey[300]!),
+        side: BorderSide(
+          color: isPending
+              ? AppColors.deadlineUpcoming.withAlpha(100)
+              : Colors.grey[300]!,
+        ),
       ),
       child: ExpansionTile(
-        title: Text(
-          internship.role,
-          style: const TextStyle(fontWeight: FontWeight.bold),
+        title: Row(
+          children: [
+            if (isPending) ...[
+              const SizedBox(
+                width: 20,
+                height: 20,
+                child: Icon(Icons.rate_review, size: 18, color: AppColors.deadlineUpcoming),
+              ),
+              const SizedBox(width: 8),
+            ],
+            Expanded(
+              child: Text(
+                internship.role,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ],
         ),
         subtitle: Text(internship.company),
         trailing: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
-            color: isActive
-                ? AppColors.statusOffer.withAlpha(25)
-                : Colors.grey.withAlpha(25),
+            color: statusColor.withAlpha(25),
             borderRadius: BorderRadius.circular(16),
           ),
           child: Text(
-            isActive ? 'Active' : 'Closed',
+            statusLabel,
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.bold,
-              color: isActive ? AppColors.statusOffer : Colors.grey,
+              color: statusColor,
             ),
           ),
         ),
@@ -198,11 +251,21 @@ class _AdminBoardScreenState extends State<AdminBoardScreen> {
                 Row(
                   children: [
                     Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () => _toggleStatus(internship),
-                        icon: Icon(isActive ? Icons.close : Icons.check),
-                        label: Text(isActive ? 'Close' : 'Reopen'),
-                      ),
+                      child: isPending
+                          ? ElevatedButton.icon(
+                              onPressed: () => _approveInternship(internship),
+                              icon: const Icon(Icons.check_circle),
+                              label: const Text('Approve'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.success,
+                                foregroundColor: Colors.white,
+                              ),
+                            )
+                          : OutlinedButton.icon(
+                              onPressed: () => _toggleStatus(internship),
+                              icon: Icon(isActive ? Icons.close : Icons.check),
+                              label: Text(isActive ? 'Close' : 'Reopen'),
+                            ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -277,14 +340,10 @@ class _AdminBoardScreenState extends State<AdminBoardScreen> {
       }
     }
 
-    StateSetter? dialogSetState;
-
     showDialog(
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setState) {
-          dialogSetState = setState;
-
           void reanalyze() {
             final category = analyzer.analyze(
               title: roleController.text,
@@ -451,9 +510,43 @@ class _AdminBoardScreenState extends State<AdminBoardScreen> {
   void _toggleStatus(BoardInternship internship) async {
     if (internship.status == 'active') {
       await _service.closeInternship(internship.id);
-    } else {
+    } else if (internship.status == 'closed') {
       await _service.reopenInternship(internship.id);
+    } else if (internship.status == 'pending') {
+      await _service.approveInternship(internship.id);
     }
+  }
+
+  Future<void> _approveInternship(BoardInternship internship) async {
+    await _service.approveInternship(internship.id);
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Internship approved and published'),
+          backgroundColor: AppColors.success,
+        ),
+      );
+    }
+  }
+
+  Widget _buildStatusFilterChip(String label, String? status) {
+    final isSelected = _statusFilter == status;
+    return FilterChip(
+      label: Text(label),
+      selected: isSelected,
+      onSelected: (_) => setState(() => _statusFilter = status),
+      selectedColor: AppColors.primary.withAlpha(40),
+      checkmarkColor: AppColors.primary,
+      labelStyle: TextStyle(
+        color: isSelected ? AppColors.primary : Colors.grey[700],
+        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+        fontSize: 12,
+      ),
+      side: BorderSide(
+        color: isSelected ? AppColors.primary : Colors.grey[300]!,
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+    );
   }
 
   void _confirmDelete(BoardInternship internship) {

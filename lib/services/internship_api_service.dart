@@ -1,14 +1,12 @@
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:uuid/uuid.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../services/internship_analyzer_service.dart';
+import '../utils/constants.dart';
 
 class InternshipApiService {
-  static const String _apiKey =
-      '628fb5db8fmsh0f075c42a6a2bb7p1e494cjsnaa9e266147a2';
-  static const String _baseUrl = 'https://internships-api.p.rapidapi.com';
-  static const String _host = 'internships-api.p.rapidapi.com';
 
   final Uuid _uuid = const Uuid();
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -16,11 +14,11 @@ class InternshipApiService {
 
   Future<List<Map<String, dynamic>>> fetchInternships({int page = 1}) async {
     try {
-      final uri = Uri.parse('$_baseUrl/active-jb-7d');
+      final uri = Uri.parse('${AppConfig.rapidApiBaseUrl}/active-jb-7d');
 
       final response = await http.get(
         uri,
-        headers: {'X-RapidAPI-Key': _apiKey, 'X-RapidAPI-Host': _host},
+        headers: {'X-RapidAPI-Key': AppConfig.rapidApiKey, 'X-RapidAPI-Host': AppConfig.rapidApiHost},
       );
 
       if (response.statusCode == 200) {
@@ -35,7 +33,7 @@ class InternshipApiService {
         }
       }
     } catch (e) {
-      // Error fetching
+      debugPrint('Error fetching internships: $e');
     }
     return [];
   }
@@ -147,7 +145,7 @@ class InternshipApiService {
       await _firestore.collection('board_internships').doc(id).set({
         'id': id,
         ...internshipData,
-        'status': 'active',
+        'status': 'pending',
         'addedBy': addedBy,
         'expertiseCategory': category.jsonValue,
         'createdAt': Timestamp.fromDate(now),
@@ -165,12 +163,53 @@ class InternshipApiService {
     Function(int, int)? onProgress,
   }) async {
     int added = 0;
+    int batchCount = 0;
+    WriteBatch? batch;
+    const int batchLimit = 500;
+
     for (int i = 0; i < jobs.length; i++) {
-      final id = await addJobToBoard(jobs[i], addedBy: addedBy);
-      if (id != null) {
-        added++;
+      if (batchCount == 0) {
+        batch = _firestore.batch();
       }
+
+      final internshipData = convertJobToInternship(jobs[i]);
+      if (internshipData == null) {
+        onProgress?.call(i + 1, jobs.length);
+        continue;
+      }
+
+      final id = _uuid.v4();
+      final now = DateTime.now();
+
+      final category = _analyzer.analyze(
+        title: internshipData['role'] ?? '',
+        description: internshipData['description'],
+        requirements: internshipData['requirements'],
+      );
+
+      final docRef = _firestore.collection('board_internships').doc(id);
+      batch!.set(docRef, {
+        'id': id,
+        ...internshipData,
+        'status': 'pending',
+        'addedBy': addedBy,
+        'expertiseCategory': category.jsonValue,
+        'createdAt': Timestamp.fromDate(now),
+        'updatedAt': null,
+      });
+
+      batchCount++;
       onProgress?.call(i + 1, jobs.length);
+
+      if (batchCount >= batchLimit || i == jobs.length - 1) {
+        try {
+          await batch!.commit();
+          added += batchCount;
+        } catch (e) {
+          debugPrint('Error committing batch at index $i: $e');
+        }
+        batchCount = 0;
+      }
     }
     return added;
   }

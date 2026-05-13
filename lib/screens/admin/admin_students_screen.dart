@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../models/expertise_category.dart';
 import '../../utils/constants.dart';
+import '../../widgets/empty_state.dart';
+import '../../widgets/shimmer_loading.dart';
 
 class AdminStudentsScreen extends StatefulWidget {
   const AdminStudentsScreen({super.key});
@@ -11,6 +13,8 @@ class AdminStudentsScreen extends StatefulWidget {
 }
 
 class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
+  final _refreshKey = GlobalKey<RefreshIndicatorState>();
+  int _refreshCounter = 0;
   String _searchQuery = '';
 
   @override
@@ -38,6 +42,7 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
         ),
         Expanded(
           child: StreamBuilder<QuerySnapshot>(
+            key: ValueKey('students_$_refreshCounter'),
             stream: FirebaseFirestore.instance
                 .collection('users')
                 .where('role', isEqualTo: 'student')
@@ -45,29 +50,14 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                 .snapshots(),
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(child: CircularProgressIndicator());
+                return const SkeletonList();
               }
 
               if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-                return Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.people_outline,
-                        size: 64,
-                        color: Colors.grey[400],
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        'No students found',
-                        style: TextStyle(
-                          fontSize: 18,
-                          color: Colors.grey[600],
-                        ),
-                      ),
-                    ],
-                  ),
+                return EmptyState(
+                  icon: Icons.people_outline,
+                  title: 'No students found',
+                  subtitle: 'Students will appear here after they register',
                 );
               }
 
@@ -86,13 +76,28 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
                   })
                   .toList();
 
-              return ListView.builder(
-                padding: const EdgeInsets.all(AppDimensions.paddingLarge),
-                itemCount: students.length,
-                itemBuilder: (context, index) {
-                  final data = students[index];
-                  return _buildStudentCard(data);
+              if (students.isEmpty) {
+                return EmptyState(
+                  icon: Icons.search_off,
+                  title: 'No matching students',
+                  subtitle: 'Try a different search term',
+                );
+              }
+
+              return RefreshIndicator(
+                key: _refreshKey,
+                onRefresh: () async {
+                  setState(() => _refreshCounter++);
                 },
+                child: ListView.builder(
+                  padding: const EdgeInsets.all(AppDimensions.paddingLarge),
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  itemCount: students.length,
+                  itemBuilder: (context, index) {
+                    final data = students[index];
+                    return _buildStudentCard(data);
+                  },
+                ),
               );
             },
           ),

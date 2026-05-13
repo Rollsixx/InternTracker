@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -7,6 +8,8 @@ import '../../providers/auth_provider.dart';
 import '../../providers/internship_provider.dart';
 import '../../utils/constants.dart';
 import '../../widgets/internship_card.dart';
+import '../../widgets/empty_state.dart';
+import '../../widgets/shimmer_loading.dart';
 
 class InternshipsScreen extends StatefulWidget {
   const InternshipsScreen({super.key});
@@ -16,6 +19,14 @@ class InternshipsScreen extends StatefulWidget {
 }
 
 class _InternshipsScreenState extends State<InternshipsScreen> {
+  final _refreshKey = GlobalKey<RefreshIndicatorState>();
+
+  Future<void> _onRefresh() async {
+    final completer = Completer<void>();
+    context.read<InternshipProvider>().refresh().then((_) => completer.complete());
+    await completer.future.timeout(const Duration(seconds: 10));
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -81,6 +92,10 @@ class _InternshipsScreenState extends State<InternshipsScreen> {
   }
 
   Widget _buildInternshipList(InternshipProvider provider) {
+    if (provider.isLoading && provider.allItems.isEmpty) {
+      return const SkeletonList();
+    }
+
     final items = provider.currentFilter == null
         ? provider.allItems
         : provider.currentFilter == 'tracked'
@@ -94,33 +109,27 @@ class _InternshipsScreenState extends State<InternshipsScreen> {
         : provider.filteredItems;
 
     if (items.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.work_off_outlined, size: 64, color: Colors.grey[400]),
-            const SizedBox(height: 16),
-            Text(
-              AppStrings.noInternships,
-              style: TextStyle(fontSize: 18, color: Colors.grey[600]),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Tap the + button or browse to add internships',
-              style: TextStyle(color: Colors.grey[500]),
-            ),
-          ],
-        ),
+      return EmptyState(
+        icon: Icons.work_off_outlined,
+        title: AppStrings.noInternships,
+        subtitle: 'Tap the + button to add internships or browse the board',
+        actionLabel: 'Browse Board',
+        onAction: () => context.go('/board'),
       );
     }
 
-    return ListView.builder(
-      padding: const EdgeInsets.all(AppDimensions.paddingLarge),
-      itemCount: items.length,
-      itemBuilder: (context, index) {
-        final item = items[index];
-        return _buildInternshipItem(item, provider);
-      },
+    return RefreshIndicator(
+      key: _refreshKey,
+      onRefresh: _onRefresh,
+      child: ListView.builder(
+        padding: const EdgeInsets.all(AppDimensions.paddingLarge),
+        physics: const AlwaysScrollableScrollPhysics(),
+        itemCount: items.length,
+        itemBuilder: (context, index) {
+          final item = items[index];
+          return _buildInternshipItem(item, provider);
+        },
+      ),
     );
   }
 

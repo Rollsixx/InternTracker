@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../../services/export_service.dart';
 import '../../utils/constants.dart';
 
 class AdminSettingsScreen extends StatefulWidget {
@@ -9,6 +11,132 @@ class AdminSettingsScreen extends StatefulWidget {
 }
 
 class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
+  final ExportService _exportService = ExportService();
+  bool _isExportingInternships = false;
+  bool _isExportingStudents = false;
+
+  Future<void> _exportInternships() async {
+    setState(() => _isExportingInternships = true);
+    try {
+      final path = await _exportService.exportInternshipsToCsv();
+      await Clipboard.setData(ClipboardData(text: 'Exported to: $path'));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Internships exported to $path'),
+            backgroundColor: AppColors.success,
+            duration: const Duration(seconds: 5),
+            action: SnackBarAction(
+              label: 'Copy Path',
+              textColor: Colors.white,
+              onPressed: () => Clipboard.setData(ClipboardData(text: path)),
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Export failed: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isExportingInternships = false);
+    }
+  }
+
+  Future<void> _exportStudents() async {
+    setState(() => _isExportingStudents = true);
+    try {
+      final path = await _exportService.exportStudentsToCsv();
+      await Clipboard.setData(ClipboardData(text: 'Exported to: $path'));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Students exported to $path'),
+            backgroundColor: AppColors.success,
+            duration: const Duration(seconds: 5),
+            action: SnackBarAction(
+              label: 'Copy Path',
+              textColor: Colors.white,
+              onPressed: () => Clipboard.setData(ClipboardData(text: path)),
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Export failed: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isExportingStudents = false);
+    }
+  }
+
+  void _showExportDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Export Data'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'Choose data to export as CSV files. Files will be saved to the app temp directory.',
+              style: TextStyle(color: Colors.grey, fontSize: 13),
+            ),
+            const SizedBox(height: 20),
+            ListTile(
+              leading: _isExportingInternships
+                  ? const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.work, color: AppColors.primary),
+              title: const Text('Export Internships'),
+              subtitle: const Text('All student internship data'),
+              onTap: _isExportingInternships ? null : () {
+                Navigator.pop(context);
+                _exportInternships();
+              },
+            ),
+            const Divider(),
+            ListTile(
+              leading: _isExportingStudents
+                  ? const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.people, color: AppColors.primary),
+              title: const Text('Export Students'),
+              subtitle: const Text('All registered student data'),
+              onTap: _isExportingStudents ? null : () {
+                Navigator.pop(context);
+                _exportStudents();
+              },
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
@@ -50,7 +178,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                 title: 'Export Data',
                 subtitle: 'Download all student and internship data',
                 trailing: const Icon(Icons.download),
-                onTap: () {},
+                onTap: _showExportDialog,
               ),
               _buildSettingsTile(
                 icon: Icons.delete_sweep,

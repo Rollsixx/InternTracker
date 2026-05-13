@@ -41,6 +41,7 @@ class BoardInternshipService {
     String? salary,
     String? url,
     String? expertiseCategory,
+    String status = 'pending',
   }) async {
     final id = _uuid.v4();
     final now = DateTime.now();
@@ -54,7 +55,7 @@ class BoardInternshipService {
       'requirements': requirements,
       'salary': salary,
       'url': url,
-      'status': 'active',
+      'status': status,
       'addedBy': addedBy,
       'expertiseCategory': expertiseCategory,
       'createdAt': Timestamp.fromDate(now),
@@ -89,6 +90,18 @@ class BoardInternshipService {
     try {
       await _firestore.collection('board_internships').doc(id).update({
         'status': 'closed',
+        'updatedAt': Timestamp.now(),
+      });
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  Future<bool> approveInternship(String id) async {
+    try {
+      await _firestore.collection('board_internships').doc(id).update({
+        'status': 'active',
         'updatedAt': Timestamp.now(),
       });
       return true;

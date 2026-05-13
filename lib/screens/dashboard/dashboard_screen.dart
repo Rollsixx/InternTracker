@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +11,7 @@ import '../../services/board_internship_service.dart';
 import '../../utils/constants.dart';
 import '../../utils/helpers.dart';
 import '../../widgets/stat_card.dart';
+import '../../widgets/empty_state.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -19,6 +21,14 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
+  final _refreshKey = GlobalKey<RefreshIndicatorState>();
+
+  Future<void> _onRefresh() async {
+    final completer = Completer<void>();
+    context.read<InternshipProvider>().refresh().then((_) => completer.complete());
+    await completer.future.timeout(const Duration(seconds: 10));
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -41,9 +51,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
           final nextDeadline = provider.nextDeadline;
           final recentApplication = provider.mostRecentApplication;
 
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(AppDimensions.paddingLarge),
-            child: Column(
+          return RefreshIndicator(
+            key: _refreshKey,
+            onRefresh: _onRefresh,
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(AppDimensions.paddingLarge),
+              child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
@@ -163,36 +177,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   _buildRecentApplicationCard(recentApplication),
                 ],
                 if ((statusCounts['total'] ?? 0) == 0)
-                  Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(32),
-                      child: Column(
-                        children: [
-                          Icon(
-                            Icons.work_off_outlined,
-                            size: 64,
-                            color: Colors.grey[400],
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            'No internships yet',
-                            style: TextStyle(
-                              fontSize: 18,
-                              color: Colors.grey[600],
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Add your first internship to get started',
-                            style: TextStyle(color: Colors.grey[500]),
-                          ),
-                        ],
-                      ),
+                  const Padding(
+                    padding: EdgeInsets.only(top: 32),
+                    child: EmptyState(
+                      icon: Icons.work_off_outlined,
+                      title: 'No internships yet',
+                      subtitle: 'Add your first internship to get started',
                     ),
                   ),
               ],
             ),
-          );
+          ),
+        );
         },
       ),
     );
@@ -469,7 +465,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               borderRadius: BorderRadius.circular(16),
             ),
             child: Text(
-              Helpers.daysUntilText(internship.deadline),
+              _daysUntilText(daysLeft),
               style: const TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
@@ -541,5 +537,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ],
       ),
     );
+  }
+
+  String _daysUntilText(int daysLeft) {
+    if (daysLeft < 0) {
+      return 'Overdue by ${-daysLeft} day${-daysLeft == 1 ? '' : 's'}';
+    } else if (daysLeft == 0) {
+      return 'Today';
+    } else if (daysLeft == 1) {
+      return 'Tomorrow';
+    } else {
+      return '$daysLeft days left';
+    }
   }
 }

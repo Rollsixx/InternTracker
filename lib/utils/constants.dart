@@ -143,6 +143,9 @@ class AppStrings {
 
 class AppConfig {
   static const String adminSecretCode = 'DORSU_ADMIN';
+  static const String rapidApiKey = '628fb5db8fmsh0f075c42a6a2bb7p1e494cjsnaa9e266147a2';
+  static const String rapidApiHost = 'internships-api.p.rapidapi.com';
+  static const String rapidApiBaseUrl = 'https://internships-api.p.rapidapi.com';
 }
 
 class YearLevels {

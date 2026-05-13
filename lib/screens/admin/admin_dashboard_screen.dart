@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:go_router/go_router.dart';
@@ -5,6 +6,8 @@ import 'package:provider/provider.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/auth_service.dart';
+import '../../services/notification_center_service.dart';
+import '../../models/app_notification.dart' show NotificationType;
 import '../../utils/constants.dart';
 
 class AdminDashboardScreen extends StatefulWidget {
@@ -16,6 +19,8 @@ class AdminDashboardScreen extends StatefulWidget {
 
 class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   final AuthService _authService = AuthService();
+  final NotificationCenterService _notificationService =
+      NotificationCenterService();
   int _totalStudents = 0;
   int _totalInternships = 0;
   int _totalBoardPosts = 0;
@@ -718,11 +723,47 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             ),
           ],
         ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: _buildActionButton(
+                'Send Notification',
+                Icons.notifications_active,
+                _showSendNotificationDialog,
+                color: AppColors.statusInterview,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _buildActionButton(
+                'Export Data',
+                Icons.download,
+                () => context.go('/admin/settings'),
+                color: AppColors.statusOffer,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _buildActionButton(
+                'Pending Review',
+                Icons.rate_review,
+                () => context.go('/admin/board'),
+                color: AppColors.deadlineUrgent,
+              ),
+            ),
+          ],
+        ),
       ],
     );
   }
 
-  Widget _buildActionButton(String label, IconData icon, VoidCallback onTap) {
+  Widget _buildActionButton(
+    String label,
+    IconData icon,
+    VoidCallback onTap, {
+    Color color = AppColors.primary,
+  }) {
     return Material(
       color: Colors.white,
       borderRadius: BorderRadius.circular(12),
@@ -740,19 +781,19 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withAlpha(25),
+                  color: color.withAlpha(25),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, size: 28, color: AppColors.primary),
+                child: Icon(icon, size: 28, color: color),
               ),
               const SizedBox(height: 12),
               Text(
                 label,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF1F3864),
+                  color: color,
                 ),
               ),
             ],
@@ -760,6 +801,120 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         ),
       ),
     );
+  }
+
+  void _showSendNotificationDialog() {
+    final titleController = TextEditingController();
+    final bodyController = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Send Notification to Students'),
+        content: Form(
+          key: formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'This will send a notification to all registered students.',
+                style: TextStyle(color: Colors.grey, fontSize: 13),
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: titleController,
+                validator: (v) =>
+                    v?.isEmpty == true ? 'Title is required' : null,
+                decoration: const InputDecoration(
+                  labelText: 'Notification Title',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: bodyController,
+                maxLines: 3,
+                validator: (v) =>
+                    v?.isEmpty == true ? 'Message is required' : null,
+                decoration: const InputDecoration(
+                  labelText: 'Message',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              if (!formKey.currentState!.validate()) return;
+              Navigator.pop(context);
+              await _sendNotificationToAll(
+                titleController.text.trim(),
+                bodyController.text.trim(),
+              );
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Send'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _sendNotificationToAll(String title, String body) async {
+    final scaffold = ScaffoldMessenger.of(context);
+    scaffold.showSnackBar(
+      const SnackBar(content: Text('Sending notifications...')),
+    );
+
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .collection('users')
+          .where('role', isEqualTo: 'student')
+          .get();
+
+      int sent = 0;
+      for (final doc in snapshot.docs) {
+        final uid = doc.data()['uid'] as String?;
+        if (uid == null) continue;
+        await _notificationService.addNotification(
+          userId: uid,
+          title: title,
+          body: body,
+          type: NotificationType.systemNotification,
+        );
+        sent++;
+      }
+
+      if (mounted) {
+        scaffold.hideCurrentSnackBar();
+        scaffold.showSnackBar(
+          SnackBar(
+            content: Text('Notification sent to $sent students'),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        scaffold.hideCurrentSnackBar();
+        scaffold.showSnackBar(
+          SnackBar(
+            content: Text('Failed: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    }
   }
 
   Widget _buildRecentActivity() {

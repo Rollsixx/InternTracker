@@ -165,7 +165,8 @@ class InternshipAnalyzerService {
       final category = entry.key;
       final keywords = entry.value;
       for (final keyword in keywords) {
-        if (text.contains(keyword)) {
+        final pattern = '\\b${RegExp.escape(keyword)}\\b';
+        if (RegExp(pattern, caseSensitive: false).hasMatch(text)) {
           scores[category] = (scores[category] ?? 0) + 1;
         }
       }

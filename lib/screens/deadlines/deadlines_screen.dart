@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../providers/internship_provider.dart';
 import '../../utils/constants.dart';
 import '../../utils/helpers.dart';
+import '../../widgets/empty_state.dart';
+import '../../widgets/shimmer_loading.dart';
 
 class DeadlinesScreen extends StatefulWidget {
   const DeadlinesScreen({super.key});
@@ -13,6 +16,14 @@ class DeadlinesScreen extends StatefulWidget {
 }
 
 class _DeadlinesScreenState extends State<DeadlinesScreen> {
+  final _refreshKey = GlobalKey<RefreshIndicatorState>();
+
+  Future<void> _onRefresh() async {
+    final completer = Completer<void>();
+    context.read<InternshipProvider>().refresh().then((_) => completer.complete());
+    await completer.future.timeout(const Duration(seconds: 10));
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -27,24 +38,16 @@ class _DeadlinesScreenState extends State<DeadlinesScreen> {
         builder: (context, provider, child) {
           final deadlines = provider.deadlineInternships;
 
+          if (provider.isLoading && deadlines.isEmpty) {
+            return const SkeletonList();
+          }
+
           if (deadlines.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.calendar_today, size: 64, color: Colors.grey[400]),
-                  const SizedBox(height: 16),
-                  Text(
-                    AppStrings.noDeadlines,
-                    style: TextStyle(fontSize: 18, color: Colors.grey[600]),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Add deadlines to your internships to see them here',
-                    style: TextStyle(color: Colors.grey[500]),
-                  ),
-                ],
-              ),
+            return EmptyState(
+              icon: Icons.calendar_today,
+              title: AppStrings.noDeadlines,
+              subtitle: 'Add deadlines to your internships to see them here',
+              iconColor: AppColors.deadlineUrgent,
             );
           }
 
@@ -69,29 +72,34 @@ class _DeadlinesScreenState extends State<DeadlinesScreen> {
               )
               .toList();
 
-          return ListView(
-            padding: const EdgeInsets.all(AppDimensions.paddingLarge),
-            children: [
-              if (urgent.isNotEmpty) ...[
-                _buildSectionHeader(
-                  'Urgent (within 3 days)',
-                  AppColors.deadlineUrgent,
-                ),
-                ...urgent.map((i) => _buildDeadlineItem(i, true, false)),
-                const SizedBox(height: 16),
+          return RefreshIndicator(
+            key: _refreshKey,
+            onRefresh: _onRefresh,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(AppDimensions.paddingLarge),
+              children: [
+                if (urgent.isNotEmpty) ...[
+                  _buildSectionHeader(
+                    'Urgent (within 3 days)',
+                    AppColors.deadlineUrgent,
+                  ),
+                  ...urgent.map((i) => _buildDeadlineItem(i, true, false)),
+                  const SizedBox(height: 16),
+                ],
+                if (overdue.isNotEmpty) ...[
+                  _buildSectionHeader('Overdue', AppColors.deadlineOverdue),
+                  ...overdue.map((i) => _buildDeadlineItem(i, false, true)),
+                  const SizedBox(height: 16),
+                ],
+                if (upcoming.isNotEmpty) ...[
+                  _buildSectionHeader('Upcoming', AppColors.primary),
+                  ...upcoming.map((i) => _buildDeadlineItem(i, false, false)),
+                ],
               ],
-              if (overdue.isNotEmpty) ...[
-                _buildSectionHeader('Overdue', AppColors.deadlineOverdue),
-                ...overdue.map((i) => _buildDeadlineItem(i, false, true)),
-                const SizedBox(height: 16),
-              ],
-              if (upcoming.isNotEmpty) ...[
-                _buildSectionHeader('Upcoming', AppColors.primary),
-                ...upcoming.map((i) => _buildDeadlineItem(i, false, false)),
-              ],
-            ],
+            ),
           );
-        },
+      },
       ),
     );
   }

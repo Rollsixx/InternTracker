@@ -1,7 +1,10 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../models/expertise_category.dart';
 import '../../utils/constants.dart';
+import '../../widgets/empty_state.dart';
+import '../../widgets/shimmer_loading.dart';
 
 class AdminInternshipsScreen extends StatefulWidget {
   const AdminInternshipsScreen({super.key});
@@ -11,8 +14,24 @@ class AdminInternshipsScreen extends StatefulWidget {
 }
 
 class _AdminInternshipsScreenState extends State<AdminInternshipsScreen> {
+  final _refreshKey = GlobalKey<RefreshIndicatorState>();
+  int _refreshCounter = 0;
   String? _selectedStatus;
   String _searchQuery = '';
+  Future<QuerySnapshot>? _internshipsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _internshipsFuture = _getInternships();
+  }
+
+  void _reload() {
+    setState(() {
+      _refreshCounter++;
+      _internshipsFuture = _getInternships();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -44,42 +63,33 @@ class _AdminInternshipsScreenState extends State<AdminInternshipsScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             children: [
               _buildFilterChip('All', null),
+              const SizedBox(width: 8),
               _buildFilterChip('Wishlist', 'wishlist'),
+              const SizedBox(width: 8),
               _buildFilterChip('Applied', 'applied'),
+              const SizedBox(width: 8),
               _buildFilterChip('Interview', 'interview'),
+              const SizedBox(width: 8),
               _buildFilterChip('Offer', 'offer'),
+              const SizedBox(width: 8),
               _buildFilterChip('Rejected', 'rejected'),
             ],
           ),
         ),
         Expanded(
           child: FutureBuilder<QuerySnapshot>(
-            future: _getInternships(),
+            key: ValueKey('internships_$_refreshCounter'),
+            future: _internshipsFuture,
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(child: CircularProgressIndicator());
+                return const SkeletonList();
               }
 
               if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-                return Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.work_off_outlined,
-                        size: 64,
-                        color: Colors.grey[400],
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        'No internships found',
-                        style: TextStyle(
-                          fontSize: 18,
-                          color: Colors.grey[600],
-                        ),
-                      ),
-                    ],
-                  ),
+                return EmptyState(
+                  icon: Icons.work_off_outlined,
+                  title: 'No internships found',
+                  subtitle: 'Students haven\'t added any internships yet',
                 );
               }
 
@@ -98,13 +108,26 @@ class _AdminInternshipsScreenState extends State<AdminInternshipsScreen> {
                   })
                   .toList();
 
-              return ListView.builder(
-                padding: const EdgeInsets.all(AppDimensions.paddingLarge),
-                itemCount: internships.length,
-                itemBuilder: (context, index) {
-                  final data = internships[index];
-                  return _buildInternshipCard(data);
-                },
+              if (internships.isEmpty) {
+                return EmptyState(
+                  icon: Icons.search_off,
+                  title: 'No matching internships',
+                  subtitle: 'Try a different search term or filter',
+                );
+              }
+
+              return RefreshIndicator(
+                key: _refreshKey,
+                onRefresh: () async => _reload(),
+                child: ListView.builder(
+                  padding: const EdgeInsets.all(AppDimensions.paddingLarge),
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  itemCount: internships.length,
+                  itemBuilder: (context, index) {
+                    final data = internships[index];
+                    return _buildInternshipCard(data);
+                  },
+                ),
               );
             },
           ),

@@ -6,6 +6,8 @@ import '../../models/app_notification.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/notification_center_service.dart';
 import '../../utils/constants.dart';
+import '../../widgets/empty_state.dart';
+import '../../widgets/shimmer_loading.dart';
 
 class NotificationCenterScreen extends StatefulWidget {
   const NotificationCenterScreen({super.key});
@@ -18,6 +20,8 @@ class NotificationCenterScreen extends StatefulWidget {
 class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
   final NotificationCenterService _notificationService =
       NotificationCenterService();
+  final _refreshKey = GlobalKey<RefreshIndicatorState>();
+  int _refreshCounter = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -68,38 +72,18 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
         ],
       ),
       body: StreamBuilder<List<AppNotification>>(
+        key: ValueKey('notifications_$_refreshCounter'),
         stream: _notificationService.getNotifications(userId),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+            return const SkeletonList();
           }
 
           if (!snapshot.hasData || snapshot.data!.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.notifications_none,
-                    size: 80,
-                    color: Colors.grey[400],
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'No notifications yet',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.grey[600],
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'You\'ll see deadline reminders here',
-                    style: TextStyle(color: Colors.grey[500]),
-                  ),
-                ],
-              ),
+            return EmptyState(
+              icon: Icons.notifications_none,
+              title: 'No notifications yet',
+              subtitle: 'You\'ll see deadline reminders and updates here',
             );
           }
 
@@ -130,12 +114,19 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
                   ),
                 ),
               Expanded(
-                child: ListView.builder(
-                  padding: const EdgeInsets.all(AppDimensions.paddingMedium),
-                  itemCount: notifications.length,
-                  itemBuilder: (context, index) {
-                    return _buildNotificationCard(notifications[index], userId);
+                child: RefreshIndicator(
+                  key: _refreshKey,
+                  onRefresh: () async {
+                    setState(() => _refreshCounter++);
                   },
+                  child: ListView.builder(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.all(AppDimensions.paddingMedium),
+                    itemCount: notifications.length,
+                    itemBuilder: (context, index) {
+                      return _buildNotificationCard(notifications[index], userId);
+                    },
+                  ),
                 ),
               ),
             ],

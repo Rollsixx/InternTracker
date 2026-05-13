@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -62,6 +63,11 @@ class InternshipProvider extends ChangeNotifier {
         _calculateStatusCounts();
         notifyListeners();
       },
+      onError: (e) {
+        debugPrint('Internship stream error: $e');
+        _error = 'Failed to load internships';
+        notifyListeners();
+      },
     );
 
     _deadlinesSubscription = _internshipService
@@ -69,13 +75,8 @@ class InternshipProvider extends ChangeNotifier {
         .listen((internships) {
           _deadlineInternships = internships;
           notifyListeners();
-        });
-
-    _deadlinesSubscription = _internshipService
-        .getInternshipsWithDeadlines(userId)
-        .listen((internships) {
-          _deadlineInternships = internships;
-          notifyListeners();
+        }, onError: (e) {
+          debugPrint('Deadline stream error: $e');
         });
 
     _savedSubscription = _firestore
@@ -86,6 +87,8 @@ class InternshipProvider extends ChangeNotifier {
         .listen((snapshot) {
           _savedInternships = snapshot.docs.map((doc) => doc.data()).toList();
           notifyListeners();
+        }, onError: (e) {
+          debugPrint('Saved internships stream error: $e');
         });
   }
 
